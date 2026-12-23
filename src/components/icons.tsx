@@ -1,4 +1,4 @@
-/** A handful of 24px line icons, drawn here so no icon library ships for six glyphs. */
+/** A handful of 24px line icons, drawn here so no icon library ships for a handful of glyphs. */
 type P = { className?: string };
 const base = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
@@ -13,15 +13,11 @@ export const CheckIcon = ({ className }: P) => (
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </svg>
 );
-export const SunIcon = ({ className }: P) => (
+/** Light and dark as two halves of one disc; the button turns it over. */
+export const HalfIcon = ({ className }: P) => (
   <svg {...base} className={className}>
-    <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
-    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-  </svg>
-);
-export const MoonIcon = ({ className }: P) => (
-  <svg {...base} className={className}>
-    <path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" />
   </svg>
 );
 export const ArrowLeft = ({ className }: P) => (
@@ -47,22 +43,6 @@ export const PlayIcon = ({ className }: P) => (
 export const CloseIcon = ({ className }: P) => (
   <svg {...base} className={className}>
     <path d="M6 6l12 12M18 6 6 18" />
-  </svg>
-);
-
-/**
- * The personal mark: a six-armed snowflake for SNOWBROS, drawn as one hand-weighted stroke.
- * Original to this site; it pops out from behind the photo stack and closes the footer.
- */
-export const Flake = ({ className }: P) => (
-  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
-    {[0, 60, 120].map((r) => (
-      <g key={r} transform={`rotate(${r} 32 32)`}>
-        <path d="M32 6v52" />
-        <path d="M24.5 11.5 32 18l7.5-6.5M24.5 52.5 32 46l7.5 6.5" />
-      </g>
-    ))}
-    <circle cx="32" cy="32" r="3.2" fill="currentColor" stroke="none" />
   </svg>
 );
 

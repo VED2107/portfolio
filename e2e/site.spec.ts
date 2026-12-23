@@ -14,19 +14,6 @@ test("homepage: one h1, the four selected projects in order, the pair, contact",
   await expect(page.getByRole("heading", { name: "Have something worth building?" })).toBeVisible();
 });
 
-test("no horizontal overflow at 360, 390, 768, 1024 and 1440", async ({ page }) => {
-  test.setTimeout(240_000);
-  for (const width of [360, 390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/about", "/work/nova"]) {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      await page.evaluate(() => document.fonts.ready);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, `${path} at ${width}px`).toBeLessThanOrEqual(0);
-    }
-  }
-});
-
 test("old routes land somewhere sensible", async ({ page }) => {
   await page.goto("/quick");
   await expect(page).toHaveURL(/\/$/);
@@ -67,35 +54,6 @@ test("experiment dialog opens from the keyboard and returns focus", async ({ pag
   await expect(item).toBeFocused();
 });
 
-test("experiments strip never drifts with reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const strip = page.locator(".strip");
-  await strip.scrollIntoViewIfNeeded();
-  await page.mouse.move(5, 5);
-  const a = await strip.evaluate((el) => el.scrollLeft);
-  await page.waitForTimeout(1200);
-  const b = await strip.evaluate((el) => el.scrollLeft);
-  expect(b).toBe(a);
-  await expect(page.getByRole("button", { name: /moving strip/ })).toHaveCount(0);
-});
-
-test("experiments strip drifts on desktop and the pause button stops it", async ({ page, isMobile }) => {
-  test.skip(isMobile, "drift is only offered to a fine pointer");
-  await page.goto("/");
-  const strip = page.locator(".strip");
-  await strip.scrollIntoViewIfNeeded();
-  await page.mouse.move(5, 5);
-  const a = await strip.evaluate((el) => el.scrollLeft);
-  await page.waitForTimeout(1000);
-  expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(a);
-  await page.getByRole("button", { name: "Pause the moving strip" }).click();
-  await page.mouse.move(5, 5);
-  const c = await strip.evaluate((el) => el.scrollLeft);
-  await page.waitForTimeout(800);
-  expect(await strip.evaluate((el) => el.scrollLeft)).toBe(c);
-});
-
 test("theme choice persists across reloads and is applied before paint", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
@@ -108,8 +66,7 @@ test("theme choice persists across reloads and is applied before paint", async (
   expect(bg).toBe("rgb(10, 10, 10)");
 });
 
-test("copy email reports success to assistive tech", async ({ page, context, isMobile }) => {
-  test.skip(isMobile, "the copy control lives in the desktop header and the footer");
+test("copy email reports success to assistive tech", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await page.getByRole("button", { name: "Copy email address" }).first().click();
@@ -139,12 +96,11 @@ test("content renders without JavaScript", async ({ browser }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("#work .feature").first()).toBeVisible();
-  const hidden = await page.locator("[data-reveal]").evaluateAll((els) => els.filter((e) => getComputedStyle(e).opacity === "0").length);
-  expect(hidden).toBe(0);
+  await expect(page.getByRole("heading", { name: "First rank at Research Conclave 2026" })).toBeVisible();
   await ctx.close();
 });
 
-test("the photo stack opens the About page, as on the reference", async ({ page }) => {
+test("the photograph in the lens opens the About page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "About Ved" }).click();
   await expect(page).toHaveURL(/\/about$/);
@@ -163,12 +119,106 @@ test("notes switch shows every note and survives a reload", async ({ page, isMob
   await expect(page.locator(".note-card").first()).toHaveCSS("opacity", "1");
 });
 
-test("same input, same result: both runs match for any input", async ({ page }) => {
+for (const width of [320, 360, 375, 390, 430, 600, 768, 860, 1024, 1140, 1280, 1366, 1440, 1920, 2560]) {
+  test(`no horizontal overflow at ${width}`, async ({ page, isMobile }) => {
+    test.skip(isMobile && width > 1024, "wide screens belong to the desktop project");
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/about", "/work/nova", "/work/swiftdrop", "/nowhere"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await page.evaluate(() => document.fonts.ready);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(over, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test("the lens is a slider: arrows, Home and End move the focus and say where it is", async ({ page }) => {
   await page.goto("/");
-  const input = page.getByLabel("Try it: type anything");
-  await input.fill("Ved Chauhan 2026");
-  const runs = page.locator(".same-run code");
-  await expect(runs.nth(0)).toHaveText(/^[0-9a-f]{16}$/);
-  expect(await runs.nth(0).textContent()).toBe(await runs.nth(1).textContent());
-  await expect(page.getByText("Byte-identical. Every time.")).toBeVisible();
+  const focus = page.getByRole("slider", { name: "Focus" });
+  await focus.focus();
+  await expect(focus).toHaveAttribute("aria-valuetext", /^Photograph 1 of 4/);
+  await page.keyboard.press("ArrowRight");
+  await expect(focus).toHaveAttribute("aria-valuenow", "2");
+  await page.keyboard.press("End");
+  await expect(focus).toHaveAttribute("aria-valuenow", "4");
+  await page.keyboard.press("Home");
+  await expect(focus).toHaveAttribute("aria-valuenow", "1");
+});
+
+test("the lens point can be dragged, and always settles on a photograph", async ({ page }) => {
+  await page.goto("/");
+  const lens = (await page.locator(".lens").boundingBox())!;
+  const point = (await page.getByRole("slider", { name: "Focus" }).boundingBox())!;
+  await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(lens.x + lens.width * 0.75, lens.y + lens.height * 0.95, { steps: 6 });
+  await page.mouse.move(lens.x + lens.width * 0.45, lens.y + lens.height, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("slider", { name: "Focus" })).toHaveAttribute("aria-valuenow", "2");
+  await expect(page.locator(".lens-photos > span").nth(1)).toHaveCSS("opacity", "1");
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("a seal link draws the same seal, and odd input is only ever text", async ({ page }) => {
+  await page.goto("/#seal=Ada%20Lovelace");
+  const input = page.getByLabel("Your name");
+  await expect(input).toHaveValue("Ada Lovelace");
+  await expect(page.locator("#method").getByRole("img", { name: "The seal of Ada Lovelace" })).toBeVisible();
+  const hash = await page.locator(".maker-hash code").textContent();
+  expect(hash).toMatch(/^[0-9a-f]{16}$/);
+  await input.fill("<img src=x onerror=alert(1)>");
+  await expect(page.locator(".maker-hash code")).not.toHaveText(hash!);
+  await expect(page.locator('img[src="x"]')).toHaveCount(0);
+  await input.fill("Ada Lovelace");
+  await expect(page.locator(".maker-hash code")).toHaveText(hash!);
+});
+
+test("recognition: reachable from the first screen, and the certificate opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "first at Research Conclave 2026" }).click();
+  await expect(page.getByRole("heading", { name: "First rank at Research Conclave 2026" })).toBeInViewport();
+  await page.locator("#recognition").getByRole("button", { name: /^Enlarge:.*certificate/i }).first().click();
+  await expect(page.locator("dialog.lightbox[open]")).toBeVisible();
+});
+
+test("the SwiftDrop recording can be paused", async ({ page }) => {
+  await page.goto("/work/swiftdrop");
+  const video = page.locator("video").first();
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+  await page.getByRole("button", { name: "Pause the recording" }).click();
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await expect(page.getByRole("button", { name: "Play the recording" })).toBeVisible();
+});
+
+test("the SwiftDrop recording waits to be asked under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work/swiftdrop");
+  await expect(page.getByRole("button", { name: "Play the recording" })).toBeVisible();
+  expect(await page.locator("video").first().evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});
+
+test("a case study's mail link carries its subject", async ({ page }) => {
+  await page.goto("/work/nova");
+  await expect(page.getByRole("link", { name: "Write to me" })).toHaveAttribute("href", /^mailto:vedchauhan2107@gmail\.com\?subject=/);
+});
+
+test("every project shows its own logo, and every image on the page loads", async ({ page }) => {
+  const failed: string[] = [];
+  const errors: string[] = [];
+  page.on("response", (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto("/");
+  await expect(page.locator("#index .logo")).toHaveCount(9);
+  // Pictures inside closed dialogs load when the dialog opens, so only the rendered ones count.
+  const waiting = () =>
+    page.locator("main img").evaluateAll((els) => {
+      const left = (els as HTMLImageElement[]).filter((i) => i.offsetParent && !(i.complete && i.naturalWidth));
+      left[0]?.scrollIntoView();
+      return left.map((i) => i.currentSrc || i.src);
+    });
+  await expect.poll(waiting).toEqual([]);
+  expect(failed).toEqual([]);
+  expect(errors).toEqual([]);
 });

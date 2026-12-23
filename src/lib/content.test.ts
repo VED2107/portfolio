@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXPERIMENTS, FILINGS, PAIRED, PRINCIPLES, READING_ORDER, SELECTED, STORIES, getFiling, slugify } from "./content";
+import { FILINGS, PAIRED, PRINCIPLES, READING_ORDER, SELECTED, STORIES, getFiling, slugify } from "./content";
 
 describe("content", () => {
   it("tells a story for every project, and only for real projects", () => {
@@ -18,10 +18,6 @@ describe("content", () => {
       expect(f, p.href).toBeDefined();
       expect(f!.decisions.map((d) => slugify(d.title)), p.href).toContain(hash);
     }
-  });
-
-  it("links internal experiments to real case studies", () => {
-    for (const e of EXPERIMENTS.filter((x) => x.internal)) expect(getFiling(e.href!.replace("/work/", "")), e.id).toBeDefined();
   });
 
   it("states every project's limits and the source of its numbers", () => {

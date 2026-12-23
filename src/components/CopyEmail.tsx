@@ -10,7 +10,7 @@ export const STUDIO_MAILTO = `mailto:${SITE.studioEmail}`;
  * Copies the address. Success shows a check and "Copied"; if the clipboard refuses (permissions,
  * an insecure origin), it says so and selects the address so it can be copied by hand.
  */
-export function CopyEmail({ label = "Copy email address", showAddress = false, className = "", address = SITE.email }: { label?: string; showAddress?: boolean; className?: string; address?: string }) {
+export function CopyEmail({ label = "Copy email address", className = "", address = SITE.email }: { label?: string; className?: string; address?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<number | undefined>(undefined);
   const addr = useRef<HTMLSpanElement>(null);
@@ -37,17 +37,10 @@ export function CopyEmail({ label = "Copy email address", showAddress = false, c
   }
 
   return (
-    <span className={`copy inline-flex items-center ${className}`}>
-      {showAddress && (
-        <a href={`mailto:${address}`} className="hd-link" style={{ color: "var(--ink)" }}>
-          <span ref={addr}>{address}</span>
-        </a>
-      )}
-      {!showAddress && (
-        <span ref={addr} className="sr-only">
-          {address}
-        </span>
-      )}
+    <span className={`copy ${className}`}>
+      <span ref={addr} className="sr-only">
+        {address}
+      </span>
       <button type="button" className="icon-btn copy-btn" data-state={state} onClick={copy} aria-label={label}>
         <CopyIcon className="ic ic-copy" />
         <CheckIcon className="ic ic-done" />

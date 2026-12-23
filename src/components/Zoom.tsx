@@ -8,12 +8,12 @@ import { CloseIcon } from "./icons";
  * A screenshot that opens full size in a native modal dialog: Escape closes, focus stays inside
  * while open and returns to the image after, and tapping outside the picture closes on touch.
  */
-export function Zoom({ img, caption, callouts }: { img: Img; caption: string; callouts?: Callout[] }) {
+export function Zoom({ img, caption, callouts }: { img: Img; caption?: string; callouts?: Callout[] }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const close = () => dlg.current?.close();
   return (
-    <figure className="wide-figure" style={{ marginInline: 0 }}>
+    <figure className="wide-figure">
       <button ref={btn} type="button" className="zoom" onClick={() => dlg.current?.showModal()} aria-label={`Enlarge: ${img.alt}`}>
         <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 1100px) 100vw, 1100px" quality={90} />
         {callouts?.map((c, i) => (
@@ -25,7 +25,7 @@ export function Zoom({ img, caption, callouts }: { img: Img; caption: string; ca
           Enlarge
         </span>
       </button>
-      <figcaption>
+      {caption && (<figcaption>
         {caption}
         {callouts && callouts.length > 0 && (
           <ol className="callout-list">
@@ -39,7 +39,7 @@ export function Zoom({ img, caption, callouts }: { img: Img; caption: string; ca
             ))}
           </ol>
         )}
-      </figcaption>
+      </figcaption>)}
       <dialog
         ref={dlg}
         className="sheet lightbox"
@@ -55,7 +55,7 @@ export function Zoom({ img, caption, callouts }: { img: Img; caption: string; ca
         <figure style={{ margin: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- full-size original, loaded only when opened */}
           <img src={img.src} alt={img.alt} loading="lazy" />
-          <figcaption>{caption}</figcaption>
+          {caption && <figcaption>{caption}</figcaption>}
         </figure>
       </dialog>
     </figure>

@@ -256,7 +256,7 @@ export const FILINGS: Filing[] = [
     role: "Sole developer. Client deployment through SNOWBROS.",
     status: "In daily use at Vinny's Fashion Hub since August 2026, on the web and as a signed Windows app.",
     stack: ["Next.js 16", "React 19", "TypeScript", "PostgreSQL", "Drizzle ORM", "Supabase", "Tauri 2", "Rust", "SQLite", "Razorpay", "Vitest", "Playwright"],
-    links: [{ label: "Public storefront", href: "https://atelier.vinnysvogue.in" }],
+    links: [],
     plate: { src: "/work/atelier.webp", alt: "Vinny's Atelier till: a new invoice with three garments, a 10% discount and Razorpay dynamic QR selected.", w: 1920, h: 1200 },
     facts: [
       { value: "35", label: "PostgreSQL tables, Drizzle migrations, RLS" },
@@ -334,10 +334,9 @@ export const FILINGS: Filing[] = [
     field: "E-commerce",
     year: "2026",
     role: "Sole developer.",
-    status: "Live at vinnysvogue.in.",
+    status: "Launched in February 2026 at vinnysvogue.in.",
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS"],
     links: [
-      { label: "Live store", href: "https://www.vinnysvogue.in" },
       { label: "Repository", href: "https://github.com/VED2107/vinnys-vogue" },
     ],
     plate: { src: "/work/vogue-home.webp", alt: "Vinny's Vogue storefront: 'Where Fashion Meets Elegance'.", w: 1440, h: 900 },
@@ -350,11 +349,6 @@ export const FILINGS: Filing[] = [
     background:
       "A family boutique selling bridal and festive wear needed to sell online without losing the feel of the shop. Customers shop by occasion, not by category, and the owners wanted to run products and orders themselves.",
     figures: [
-      {
-        kind: "image",
-        img: { src: "/work/vogue-home.webp", alt: "Vinny's Vogue home page.", w: 1440, h: 900 },
-        caption: "The storefront.",
-      },
       {
         kind: "image",
         img: { src: "/work/vogue-scroll.webp", alt: "Collections by occasion and the Festive Grace collection.", w: 1440, h: 900 },
@@ -399,7 +393,7 @@ export const FILINGS: Filing[] = [
       { label: "Live site", href: "https://stc.vercel.app" },
       { label: "Repository", href: "https://github.com/VED2107/STC" },
     ],
-    plate: { src: "/work/stc-home.webp", alt: "STC Academy home page: 'Cultivating the Intellect of Tomorrow.'", w: 1440, h: 900 },
+    plate: { src: "/work/stc-home.webp", alt: "STC Academy home page: 'From Class 1 to JEE and NEET, one step at a time.'", w: 2000, h: 1250 },
     facts: [
       { value: "2", label: "boards, CBSE and GSEB, plus JEE and NEET tracks" },
     ],
@@ -408,8 +402,11 @@ export const FILINGS: Filing[] = [
     background:
       "A tuition academy in Gujarat teaching two boards and two competitive exams ran on paper logs and spreadsheets. It needed one place where parents understand what is offered, and one place where staff run the day.",
     figures: [
-      { kind: "image", img: { src: "/work/stc-home.webp", alt: "STC Academy home page.", w: 1440, h: 900 }, caption: "The public site." },
-      { kind: "image", img: { src: "/work/stc-scroll.webp", alt: "STC Academy academic pathways: primary and middle departments.", w: 1440, h: 900 }, caption: "Academic pathways, from primary upward." },
+      {
+        kind: "image",
+        img: { src: "/work/stc-steps.webp", alt: "Further down the STC Academy page: the ball has climbed five steps to 'JEE and NEET, entrance preparation'.", w: 2000, h: 1250 },
+        caption: "Further down the public site. The ball climbs one step per stage as a parent scrolls, and every step links to the courses for it.",
+      },
     ],
     decisions: [
       {
@@ -444,7 +441,7 @@ export const FILINGS: Filing[] = [
       { label: "Website", href: "https://swiftdrop.snowbros.me" },
       { label: "Repository", href: "https://github.com/VED2107/swiftdrop" },
     ],
-    plate: { src: "/work/swiftdrop-site.webp", alt: "The SwiftDrop website: 'Send anything. Directly.' beside a transfer console showing 32.0 MB/s from an iPhone to a PC.", w: 1440, h: 900 },
+    plate: { src: "/work/swiftdrop-site.webp", alt: "The SwiftDrop website: 'Send anything. Directly.' beside a transfer console from an iPhone to a PC.", w: 2000, h: 1250 },
     facts: [
       { value: "232 → 314", label: "MB/s, 10,000 × 50 KB files, loopback" },
       { value: "66 → 111", label: "MB/s, 1,000 × 10 KB files, loopback" },
@@ -458,11 +455,11 @@ export const FILINGS: Filing[] = [
     figures: [
       {
         kind: "image",
-        img: { src: "/work/swiftdrop-site.webp", alt: "The SwiftDrop website with a transfer console: 32.0 MB/s, iPhone to PC.", w: 1440, h: 900 },
-        caption: "The SwiftDrop website. The console is the product's own transfer readout, from phone to PC.",
+        img: { src: "/work/swiftdrop-site.webp", alt: "The SwiftDrop website with a transfer console, iPhone to PC.", w: 2000, h: 1250 },
+        caption: "The SwiftDrop website. The console is a demonstration of the product's transfer readout, from phone to PC.",
         callouts: [
           { n: 602, x: 30, y: 27, label: "One line: what it does" },
-          { n: 604, x: 57, y: 28, label: "Live throughput readout" },
+          { n: 604, x: 57, y: 28, label: "Throughput readout" },
           { n: 606, x: 25, y: 54, label: "Windows installer and Android APK" },
         ],
       },
@@ -512,9 +509,9 @@ export const FILINGS: Filing[] = [
       { label: "Live site", href: "https://amr-drug-repurposing.vercel.app" },
       { label: "Repository", href: "https://github.com/VED2107/amr-drug-repurposing" },
     ],
-    plate: { src: "/work/amr-site.webp", alt: "The AMR Drug Repurposing overview: 'Old medicines, new questions.' beside the molecular dataset and the 1,761-medicine library.", w: 1440, h: 900 },
+    plate: { src: "/work/amr-dashboard.webp", alt: "The AMR research dashboard.", w: 2000, h: 1090 },
     facts: [
-      { value: "7,044", label: "docking jobs: 1,761 medicines × 4 targets" },
+      { value: "7,044", label: "docking jobs in the campaign, 1,761 medicines × 4 targets; 3,533 done on 23 Dec 2026" },
       { value: "4", label: "drug-resistant bacteria, one protein target each" },
       { value: "1,761", label: "medicines checked against ClinicalTrials.gov" },
       { value: "0", label: "results called a cure" },
@@ -526,13 +523,17 @@ export const FILINGS: Filing[] = [
     figures: [
       {
         kind: "image",
-        img: { src: "/work/amr-site.webp", alt: "AMR Drug Repurposing overview with the 20K-structure dataset and the 1,761-medicine library.", w: 1440, h: 900 },
-        caption: "The live overview. Every count on it is read from the database and carries its source.",
+        img: { src: "/work/amr-method.webp", alt: "How this site works: five steps the project ran, collect, represent, predict, check fit and check evidence, and a sixth, laboratory testing, outlined and marked as not performed.", w: 2000, h: 1160 },
+        caption: "The method, on the site itself. The step the project did not do, laboratory testing, is drawn as an empty outline.",
         callouts: [
-          { n: 702, x: 30, y: 21, label: "The question, in plain words" },
-          { n: 704, x: 58, y: 19, label: "Dataset with ChEMBL provenance" },
-          { n: 706, x: 80, y: 57, label: "1,761 medicines checked" },
+          { n: 702, x: 58.5, y: 73, label: "The docking campaign, shown part-way: 3,533 of 7,044" },
+          { n: 704, x: 87, y: 66, label: "Laboratory testing: “Not performed in this project”" },
         ],
+      },
+      {
+        kind: "image",
+        img: { src: "/work/amr-dashboard.webp", alt: "The research dashboard: 1,019 repurposing candidates out of 1,761 approved medicines, and 39,548 registered studies.", w: 2000, h: 1090 },
+        caption: "The dashboard. Beside the number of registered studies it says what a registration is not: “it does not establish a positive result.”",
       },
       { kind: "code", lang: "text", title: "The docking queue", code: AMR_QUEUE, caption: "From src/batchdock/queue.py. Any number of workers on any number of machines, and no two ever claim the same job." },
     ],
@@ -574,7 +575,7 @@ export const FILINGS: Filing[] = [
       { label: "Website", href: "https://nova.snowbros.me" },
       { label: "Repository", href: "https://github.com/VED2107/nova" },
     ],
-    plate: { src: "/work/nova-player.webp", alt: "NOVA playing Tears of Steel with subtitles: H.264, 1280×534, hardware decoding, with the timeline and control deck below.", w: 960, h: 600 },
+    plate: { src: "/work/nova-details.webp", alt: "NOVA with its playback details open.", w: 1440, h: 900 },
     facts: [
       { value: "55/55", label: "compatibility samples play, in software and hardware decoding" },
       { value: "100 ms", label: "exact seeking, measured in the test harness" },
@@ -587,13 +588,18 @@ export const FILINGS: Filing[] = [
     figures: [
       {
         kind: "image",
-        img: { src: "/work/nova-player.webp", alt: "NOVA's player showing Tears of Steel with subtitles and the control deck.", w: 960, h: 600 },
-        caption: "The player. The title bar reports what libmpv decoded: H.264, 1280×534, hardware decoding. Tears of Steel © Blender Foundation, CC BY 3.0.",
+        img: { src: "/work/nova-details.webp", alt: "NOVA playing Tears of Steel with the playback details panel open: codec, resolution, frame rate, bit depth, chroma and the hardware decoder in use.", w: 1440, h: 900 },
+        caption: "Playback details, straight from the engine: codec, bit depth, chroma, and which decoder is really running. Tears of Steel © Blender Foundation, CC BY 3.0.",
       },
       {
         kind: "image",
-        img: { src: "/work/nova-home.webp", alt: "NOVA's Home in Daylight: Continue with Tears of Steel and a Resume button, Recently added, and Your shelf.", w: 960, h: 600 },
+        img: { src: "/work/nova-home.webp", alt: "NOVA's Home in Daylight: Continue with Tears of Steel and a Resume button, Recently added, and Your shelf.", w: 1440, h: 900 },
         caption: "Home in the Daylight theme. Continue picks up where you stopped, even after a crash or a renamed file.",
+      },
+      {
+        kind: "image",
+        img: { src: "/work/nova-error.webp", alt: "NOVA's error screen for not_media.mp4: 'NOVA couldn't play this file', with three things to check and buttons to open another file or try again.", w: 1264, h: 761 },
+        caption: "The unhappy path gets the same care. A broken file is explained in words, with something to do next.",
       },
     ],
     decisions: [
@@ -628,15 +634,15 @@ export const FILINGS: Filing[] = [
     slug: "ved-exe",
     no: 800,
     title: "This website",
-    short: "A quiet, editorial portfolio where every number traces back to a repository or a live product.",
+    short: "A quiet portfolio where every number traces back to a repository or a live product.",
     field: "Interface",
     year: "2026",
     role: "Designer and developer.",
-    status: "Live. You're reading it. Rebuilt from scratch in November 2026.",
-    stack: ["Next.js 16", "React 19", "TypeScript", "View Transitions API", "Geist"],
+    status: "Live. You're reading it. Rebuilt in November 2026, developed further in December.",
+    stack: ["Next.js 16", "React 19", "TypeScript", "View Transitions API", "Playwright"],
     links: [{ label: "Repository", href: "https://github.com/VED2107/portfolio" }],
     facts: [
-      { value: "1", label: "typeface family, Geist, with a mono for labels" },
+      { value: "64", label: "ticks in every seal, one per bit of a name's hash" },
       { value: "0", label: "animation libraries; CSS and the View Transitions API" },
     ],
     abstract:
@@ -647,11 +653,15 @@ export const FILINGS: Filing[] = [
     decisions: [
       {
         title: "Show the working thing first",
-        body: "Every project opens on its own screenshots, from the product itself, never a mockup. Where a crop helps, it is a crop of the same capture, not a redrawn screen.",
+        body: "Every project opens on its own screenshots, from the product itself, never a mockup. Covers are crops of real captures on the product's own colour, and a script rebuilds them from the live sites.",
       },
       {
         title: "Content first, motion second",
-        body: "Every page is complete HTML before any script runs. Motion is opacity and a few pixels of rise, a small photo fan and a gentle strip of experiments; with reduced motion all of it stops.",
+        body: "Every page is complete HTML before any script runs, and nothing waits off-screen to fade in. Covers open like an aperture as they arrive, the lens racks focus when you turn it, and with reduced motion all of it stops.",
+      },
+      {
+        title: "One mark, put to work",
+        body: "The ring and point are Ved's logo. On the homepage they are a lens; in the Method section they become a seal, 64 bits of a hash drawn from any name; and Atlas draws this site's import graph on the same ring. The seal has no randomness in it, so a unit test can hold it still.",
       },
       {
         title: "Native scrolling, native links",
@@ -666,70 +676,6 @@ export const FILINGS: Filing[] = [
   },
 ];
 
-export type ArchiveItem = {
-  title: string;
-  field: string;
-  stack: string;
-  year: string;
-  href: string;
-  preview?: Img;
-};
-
-export const ARCHIVE: ArchiveItem[] = [
-  {
-    title: "SNOWBROS",
-    field: "Studio site",
-    stack: "Vite, TypeScript, canvas, GSAP",
-    year: "2026",
-    href: "https://snowbros.me",
-    preview: { src: "/work/snowbros-home.webp", alt: "The SNOWBROS studio site: the name formed from frost crystals above the headline 'Software that holds its shape.'", w: 1440, h: 900 },
-  },
-  {
-    title: "Lunora Studio",
-    field: "E-commerce, handmade bouquets",
-    stack: "Next.js, Supabase, GSAP, shadcn/ui",
-    year: "2026",
-    href: "https://lunorastudio.vercel.app",
-    preview: { src: "/work/lunora-home.webp", alt: "Lunora Studio: 'Flowers Fade. Memories Don't.'", w: 1440, h: 900 },
-  },
-  {
-    title: "Mentor",
-    field: "AI orchestration skill, MIT",
-    stack: "Claude Code, routes work across ten capability modules",
-    year: "2026",
-    href: "https://github.com/snowbros-labs/mentor-skill",
-  },
-  {
-    title: "Creative Engineering",
-    field: "AI skill and TypeScript motion toolkit",
-    stack: "TypeScript, scroll choreography, interactive 3D",
-    year: "2026",
-    href: "https://github.com/snowbros-labs/creative-engineering",
-  },
-  {
-    title: "Cipher Clash",
-    field: "Realtime multiplayer game",
-    stack: "Expo, Supabase Realtime, Zustand, Turborepo",
-    year: "2026",
-    href: "https://github.com/VED2107/guesser",
-  },
-  {
-    title: "Filmica",
-    field: "Camera app with shader effects",
-    stack: "Flutter, Dart, GLSL, Supabase, Firebase",
-    year: "2026",
-    href: "https://github.com/VED2107/filmica",
-  },
-];
-
 export function getFiling(slug: string) {
   return FILINGS.find((f) => f.slug === slug);
-}
-
-export function filingTitle(slug: string) {
-  return getFiling(slug)?.title ?? slug;
-}
-
-export function filingNo(slug: string) {
-  return getFiling(slug)?.no ?? 0;
 }

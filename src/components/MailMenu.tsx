@@ -2,14 +2,15 @@ import { SITE } from "@/lib/site";
 import { CopyEmail } from "./CopyEmail";
 
 /**
- * The header address. At rest it shows the personal address with a copy button. Hover, or move
- * keyboard focus into it, and a small glass panel offers both addresses, each with its own copy
- * button, so the studio address is one step away without crowding the header.
+ * Email, in the header. The word itself writes to the personal address. Hover, or move keyboard
+ * focus into it, and a small panel offers both addresses, each with its own copy button.
  */
 export function MailMenu() {
   return (
     <div className="mail-menu">
-      <CopyEmail showAddress label="Copy personal email address" />
+      <a href={`mailto:${SITE.email}`} className="hd-link">
+        Email
+      </a>
       <div className="mail-pop" role="group" aria-label="Email addresses">
         <div className="mail-row">
           <span className="mail-kind">Personal</span>

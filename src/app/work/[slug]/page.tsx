@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Chain, STAGE_ALT, STAGE_CLASS, StageArt } from "@/components/Stage";
+import { ViewTransition } from "react";
+import { AtlasRing } from "@/components/AtlasRing";
+import { COVERS, CoverArt } from "@/components/Cover";
+import { ProjectLogo } from "@/components/ProjectLogo";
 import { Toc, TocMobile, type TocItem } from "@/components/Toc";
 import { Zoom } from "@/components/Zoom";
-import { MAILTO } from "@/components/CopyEmail";
 import { FILINGS, SITE, getFiling, linksOf, nextAfter, plain, slugify, storyOf } from "@/lib/content";
 import type { Figure } from "@/lib/work";
 
@@ -68,28 +70,24 @@ function FigureBlock({ fig }: { fig: Figure }) {
   if (fig.kind === "image") return <Zoom img={fig.img} caption={fig.caption} callouts={fig.callouts} />;
   if (fig.kind === "code")
     return (
-      <div className="inset">
       <figure className="wide-figure">
         <div className="code-head">
           <span className="t-meta">{fig.title}</span>
-          <span className="t-meta" style={{ color: "var(--ink-3)" }}>
-            {fig.lang}
-          </span>
+          {fig.lang !== "text" && <span className="t-meta">{fig.lang}</span>}
         </div>
         <pre className="code" tabIndex={0} aria-label={`${fig.title}, code`}>
           {fig.code}
         </pre>
         <figcaption>{fig.caption}</figcaption>
       </figure>
-      </div>
     );
   return (
     <figure className="wide-figure">
       {fig.drawing === "accounic-arch" ? (
         <AccounicArch />
       ) : (
-        <div className="stage stage-atlas" style={{ aspectRatio: "auto", padding: "clamp(24px, 5vw, 64px)", display: "grid", placeItems: "center" }}>
-          <Chain box={{ position: "relative" }} />
+        <div className="cover cover-ring" style={{ background: COVERS["snowbros-atlas"].field }}>
+          <AtlasRing />
         </div>
       )}
       <figcaption>{fig.caption}</figcaption>
@@ -105,8 +103,8 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
   const next = nextAfter(slug);
   const ns = storyOf(next.slug);
   const { live, source } = linksOf(f);
-  const art = Boolean(STAGE_CLASS[slug]);
-  const figures = f.figures.filter((x) => !(art && x.kind === "image" && x.img.src === f.plate?.src && x.callouts === undefined));
+  const art = slug in COVERS;
+  const figures = f.figures;
 
   const toc: TocItem[] = [
     { id: "problem", label: "The problem" },
@@ -132,42 +130,38 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
         {/* ------------------------------------------------------------ opening */}
         <header className="wrap case-open">
           <div className="inset">
-            <div className="ident enter" style={{ "--i": 0 } as React.CSSProperties}>
-              <span className="ident-mark" style={{ background: s.mark.bg, color: s.mark.ink }} aria-hidden>
-                {s.mark.text}
-              </span>
-              <span className="ident-text">
-                <span style={{ color: "var(--ink)" }}>{f.title}</span>
+            <div className="case-title">
+              <p className="ident">
+                <span>{f.title}</span>
                 <span>{s.category}</span>
-              </span>
+              </p>
+              <ProjectLogo slug={slug} size={360} />
+              <h1 className="t-display">{s.headline}</h1>
+              <p className="t-lead case-abstract">{f.abstract}</p>
             </div>
-            <h1 className="t-display enter" style={{ "--i": 1, maxWidth: "20ch" } as React.CSSProperties}>
-              {s.headline}
-            </h1>
-            <p className="t-lead enter" style={{ "--i": 2, marginTop: 28, maxWidth: "62ch" } as React.CSSProperties}>
-              {f.abstract}
-            </p>
-            <div className="facts-grid enter" style={{ "--i": 3 } as React.CSSProperties}>
-              <div className="fact-card">
-                <span className="t-meta">Role</span>
-                <span>{f.role}</span>
+            <dl className="facts">
+              <div>
+                <dt className="t-meta">Role</dt>
+                <dd>{f.role}</dd>
               </div>
-              <div className="fact-card">
-                <span className="t-meta">People</span>
-                <ul>
-                  {s.team.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
+              <div>
+                <dt className="t-meta">People</dt>
+                {s.team.map((t) => (
+                  <dd key={t}>{t}</dd>
+                ))}
               </div>
-              <div className="fact-card">
-                <span className="t-meta">When · status</span>
-                <span>{s.period}</span>
-                <span className="t-small">{f.status}</span>
+              <div>
+                <dt className="t-meta">When</dt>
+                <dd>{s.period}</dd>
+                <dd className="t-small">{f.status}</dd>
               </div>
-            </div>
+              <div>
+                <dt className="t-meta">Built with</dt>
+                <dd>{f.stack.join(", ")}</dd>
+              </div>
+            </dl>
             {(live.length > 0 || source.length > 0) && (
-              <div className="case-links enter" style={{ "--i": 4 } as React.CSSProperties}>
+              <div className="intro-actions">
                 {[...live, ...source].map((l) => (
                   <a key={l.href} href={l.href} className="arrow-link" rel="noopener">
                     <span className="label">{l.label}</span> <span className="ar up">↗</span>
@@ -179,21 +173,13 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
         </header>
 
         {/* ------------------------------------------------------------ lead image */}
-        {art ? (
-          <div className="wrap case-hero">
-            <div className={`stage ${STAGE_CLASS[slug]}`} role="img" aria-label={STAGE_ALT[slug]}>
-              <div className="stage-inner">
-                <StageArt slug={slug} priority />
-              </div>
+        <div className="wrap case-hero">
+          <ViewTransition name={`cover-${slug}`} share="cover-morph" default="none">
+            <div className="cover-clip">
+              {art ? <CoverArt slug={slug} wide preload /> : f.plate && <Image src={f.plate.src} alt={f.plate.alt} width={f.plate.w} height={f.plate.h} preload sizes="(max-width: 1440px) 100vw, 1376px" quality={90} />}
             </div>
-          </div>
-        ) : f.plate ? (
-          <div className="wrap case-hero">
-            <div className="stage" style={{ aspectRatio: "auto", padding: "clamp(16px, 5vw, 72px)" }}>
-              <Image src={f.plate.src} alt={f.plate.alt} width={f.plate.w} height={f.plate.h} priority sizes="(max-width: 1440px) 92vw, 1300px" quality={90} style={{ display: "block", width: "100%", height: "auto", borderRadius: 8, boxShadow: "var(--shadow-shot)" }} />
-            </div>
-          </div>
-        ) : null}
+          </ViewTransition>
+        </div>
 
         {/* ------------------------------------------------------------ body */}
         <div className="wrap case-layout">
@@ -201,7 +187,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
             <Toc items={toc} />
             <div className="inset">
               <TocMobile items={toc} />
-              <section id="problem" className="chapter" style={{ paddingTop: 40 }} aria-labelledby="problem-h">
+              <section id="problem" className="chapter" aria-labelledby="problem-h">
                 <h2 id="problem-h" className="t-h2">
                   The problem
                 </h2>
@@ -218,7 +204,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
                   <h2 id="evidence-h" className="t-h2">
                     The product
                   </h2>
-                  <p className="t-body" style={{ margin: 0 }}>
+                  <p className="t-body">
                     Real captures and the code that matters, captioned. Screens open full size.
                   </p>
                 </div>
@@ -233,15 +219,15 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
                 <h2 id="decisions-h" className="t-h2">
                   Decisions
                 </h2>
-                <p className="t-body" style={{ margin: 0 }}>
+                <p className="t-body">
                   The choices that shaped it, and what each one costs.
                 </p>
                 {f.decisions.map((d, i) => (
-                  <div key={d.title} id={slugify(d.title)} className="decision" style={{ scrollMarginTop: 96 }}>
+                  <div key={d.title} id={slugify(d.title)} className="decision">
                     <span className="decision-no">{String(i + 1).padStart(2, "0")}</span>
                     <div>
                       <h3 className="t-h3">{d.title}</h3>
-                      <p className="t-body" style={{ margin: 0 }}>
+                      <p className="t-body">
                         {d.body}
                       </p>
                       {d.code && (
@@ -263,21 +249,21 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
                 <h2 id="outcomes-h" className="t-h2">
                   Outcomes
                 </h2>
-                <dl className="outcomes" style={{ margin: 0 }}>
+                <dl className="outcomes">
                   {f.facts.map((x) => (
                     <div key={x.label} className="outcome">
                       <dt className="outcome-v">{x.value}</dt>
-                      <dd className="outcome-l" style={{ margin: 0 }}>
+                      <dd className="outcome-l">
                         {x.label}
                       </dd>
                     </div>
                   ))}
                 </dl>
                 <p className="source-note">Source: {s.source}</p>
-                <h3 className="t-h3" style={{ marginTop: 48 }}>
+                <h3 className="t-h3">
                   What it holds to
                 </h3>
-                <ul className="limits t-body" style={{ marginTop: 16 }}>
+                <ul className="limits t-body">
                   {f.claims.map((c) => (
                     <li key={c}>{plain(c)}</li>
                   ))}
@@ -293,9 +279,9 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
                     <li key={l}>{l}</li>
                   ))}
                 </ul>
-                <p className="t-body" style={{ marginTop: 32 }}>
+                <p className="t-body">
                   Questions about this one?{" "}
-                  <a href={`${MAILTO}&subject=${encodeURIComponent(f.title)}`} className="link">
+                  <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(f.title)}`} className="link">
                     Write to me
                   </a>
                   .
@@ -307,21 +293,18 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
 
         {/* ------------------------------------------------------------ next */}
         <nav className="wrap case-next" aria-label="Next project">
-          <Link href={`/work/${next.slug}`} className="feature-link next-link">
-            <span className="t-meta">Next project</span>
-            {STAGE_CLASS[next.slug] ? (
-              <div className={`stage ${STAGE_CLASS[next.slug]}`} aria-hidden>
-                <div className="stage-inner">
-                  <StageArt slug={next.slug} />
-                </div>
-              </div>
-            ) : null}
-            <div className="caption">
-              <span className="caption-title">
-                {next.title} <span className="ar" aria-hidden>→</span>
+          <Link href={`/work/${next.slug}`} className="next-link">
+            <span className="next-text">
+              <span className="t-meta">Next project</span>
+              <span className="t-display">
+                {next.title}{" "}
+                <span className="ar" aria-hidden>
+                  →
+                </span>
               </span>
-              <span className="caption-benefit">{ns.headline}.</span>
-            </div>
+              <span className="t-lead">{ns.headline}.</span>
+            </span>
+            <ProjectLogo slug={next.slug} size={280} />
           </Link>
         </nav>
       </article>

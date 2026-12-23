@@ -3,7 +3,7 @@
  * order, headlines, credits, limits and where each claim came from. Nothing here is new evidence.
  */
 import { DISCOGRAPHY, EDUCATION, HONORS, NOW, ROLES, SITE } from "./site";
-import { ARCHIVE, FILINGS, getFiling, type Filing, type Img } from "./work";
+import { FILINGS, getFiling, type Filing, type Img } from "./work";
 
 export const STATUS = "Open to software engineering internships and entry-level full-stack roles. Taking select freelance work through SNOWBROS.";
 /** The date STATUS and NOW were last confirmed. Shown next to them, always. */
@@ -21,8 +21,6 @@ export type Story = {
   /** One plain-language line for the caption under the image. */
   benefit: string;
   category: string;
-  /** Initials or a glyph for the small identity tile, and its colours. */
-  mark: { text: string; bg: string; ink: string };
   team: string[];
   period: string;
   limits: string[];
@@ -35,22 +33,20 @@ export const STORIES: Record<string, Story> = {
     headline: "Making a complex research workflow traceable",
     benefit: "A screening pipeline where every score can be traced back to the run that produced it.",
     category: "Research software · Scientific computing",
-    mark: { text: "AMR", bg: "#E3EAE6", ink: "#1F4A3C" },
     team: ["Ved Chauhan, software co-lead", "Yash Prajapati, software co-lead", "Pharmacy department, Shree S. K. Patel College (client)"],
     period: "2026 · client project through SNOWBROS",
     limits: [
       "A research prototype. Docking scores and model probabilities are leads for a laboratory, not clinical evidence, and nothing here says a medicine treats an infection.",
-      "7,044 is the size of the docking campaign, 1,761 medicines against 4 targets. It is not a count of validated hits.",
+      "7,044 is the size of the docking campaign, 1,761 medicines against 4 targets. The live site counted 3,533 of them done on 23 December 2026. Neither number is a count of validated hits.",
       "Whether any candidate holds up is a question for wet-lab work, which sits outside this software.",
     ],
-    source: "Counts from the project repository and its live overview, as of October 2026.",
+    source: "Counts from the project repository and its live site, checked 23 December 2026.",
   },
   nova: {
     slug: "nova",
     headline: "A quieter way to play your own media",
     benefit: "A desktop player that only shows what the playback engine has actually confirmed.",
     category: "Desktop software · Media",
-    mark: { text: "N", bg: "#17181B", ink: "#E9ECF2" },
     team: ["Ved Chauhan, sole developer"],
     period: "Released Oct 2026 · v0.3.0",
     limits: [
@@ -64,7 +60,6 @@ export const STORIES: Record<string, Story> = {
     headline: "Making problems between files visible",
     benefit: "Static analysis for the bugs that live between files, reported only when it can prove them.",
     category: "Developer tools · Open source",
-    mark: { text: "At", bg: "#EDE6DA", ink: "#3D3322" },
     team: ["Ved Chauhan, author"],
     period: "First release Jul 2026 · v0.4",
     limits: [
@@ -79,7 +74,6 @@ export const STORIES: Record<string, Story> = {
     headline: "Bringing an academy's daily work into one place",
     benefit: "One site for parents to understand the courses, and one place for staff to run the day.",
     category: "Education · Web platform",
-    mark: { text: "STC", bg: "#F3EFE2", ink: "#6B5A12" },
     team: ["Ved Chauhan, sole developer and system architect"],
     period: "Mar 2026 · live",
     limits: [
@@ -93,7 +87,6 @@ export const STORIES: Record<string, Story> = {
     headline: "A shop counter that keeps selling when the internet doesn't",
     benefit: "The keyboard-first till a working boutique bills on, online or off.",
     category: "Retail · Point of sale",
-    mark: { text: "VA", bg: "#EFE4D2", ink: "#4A3315" },
     team: ["Ved Chauhan, sole developer", "Vinny's Fashion Hub (client, through SNOWBROS)"],
     period: "In daily use since Aug 2026",
     limits: [
@@ -107,7 +100,6 @@ export const STORIES: Record<string, Story> = {
     headline: "Letting the database decide who owes whom",
     benefit: "A multi-currency ledger where no app ever adds up a balance on its own.",
     category: "Finance · Cross-platform",
-    mark: { text: "Ac", bg: "#E2EBDF", ink: "#0F3D2A" },
     team: ["Ved Chauhan, sole developer"],
     period: "2026 · v1.16.1",
     limits: [
@@ -121,7 +113,6 @@ export const STORIES: Record<string, Story> = {
     headline: "Moving files across the room, not around the internet",
     benefit: "Phone to PC over your own Wi-Fi, verified block by block and resumable.",
     category: "Networking · Cross-platform",
-    mark: { text: "SD", bg: "#F6E1DC", ink: "#7A1F12" },
     team: ["Ved Chauhan, sole developer"],
     period: "Oct 2026 · v1.1.0",
     limits: [
@@ -135,20 +126,18 @@ export const STORIES: Record<string, Story> = {
     headline: "A storefront organised the way weddings are",
     benefit: "Bridal and festive couture, browsed by occasion and run by the boutique itself.",
     category: "E-commerce",
-    mark: { text: "VV", bg: "#F1E3E6", ink: "#5B1328" },
     team: ["Ved Chauhan, sole developer"],
-    period: "Feb 2026 · live",
+    period: "Launched Feb 2026",
     limits: ["No traffic or sales figures are shown. They belong to the boutique."],
-    source: "Features from the repository and the live store, vinnysvogue.in.",
+    source: "Features from the repository; screenshots taken from the store while it was online.",
   },
   "ved-exe": {
     slug: "ved-exe",
     headline: "Five portfolios later, a quiet one",
     benefit: "The site you're on, rebuilt so the work does the talking.",
     category: "Interface",
-    mark: { text: "V", bg: "#F2F2EF", ink: "#242422" },
     team: ["Ved Chauhan, design and development"],
-    period: "Nov 2026",
+    period: "Nov to Dec 2026",
     limits: ["Project figures are as reported by each project's README or live product, dated where shown."],
     source: "This repository.",
   },
@@ -162,10 +151,11 @@ export function storyOf(slug: string): Story {
 
 /** The four told on the homepage, in narrative order. */
 export const SELECTED = ["amr-drug-repurposing", "nova", "snowbros-atlas", "stc-academy"] as const;
-/** The pair that gives the page its one change of rhythm. */
+/** The pair that gives the page its one change of rhythm, then one more told at full width. */
 export const PAIRED = ["vinnys-atelier", "accounic"] as const;
+export const CLOSING = "swiftdrop";
 /** Case-study reading order, which also decides "next project". */
-export const READING_ORDER = [...SELECTED, ...PAIRED, "swiftdrop", "vinnys-vogue", "ved-exe"];
+export const READING_ORDER = [...SELECTED, ...PAIRED, CLOSING, "vinnys-vogue", "ved-exe"];
 
 export function nextAfter(slug: string) {
   const i = READING_ORDER.indexOf(slug);
@@ -207,6 +197,13 @@ export const PHOTOS = {
     w: 960,
     h: 1280,
     alt: "Ved, seen from behind in a striped shirt, walking over rippled sand dunes towards an orange sunset.",
+    caption: "Sunset on the dunes.",
+  },
+  dunesWide: {
+    src: "/me/ved-dunes-wide.webp",
+    w: 2400,
+    h: 1344,
+    alt: "Ved from behind, walking over rippled dunes towards a low red sun.",
     caption: "Sunset on the dunes.",
   },
   dubai: {
@@ -253,6 +250,14 @@ export const PHOTOS = {
   },
 } satisfies Record<string, Photo>;
 
+/** The four behind the lens on the homepage, cropped square by scripts/compose-covers.py. */
+export const LENS = [
+  { ...PHOTOS.portrait, src: "/lens/portrait.webp", caption: "Ved, between places" },
+  { ...PHOTOS.dubai, src: "/lens/dubai.webp", caption: "Dubai, another open ring" },
+  { ...PHOTOS.dunes, src: "/lens/dunes.webp", caption: "The dunes, last light" },
+  { ...PHOTOS.window, src: "/lens/window.webp", caption: "Window seat" },
+];
+
 /* --------------------------------------------------------------------------- experiments */
 
 export type Experiment = {
@@ -262,11 +267,9 @@ export type Experiment = {
   detail: string;
   role: string;
   href?: string;
-  internal?: boolean;
   img?: Img;
-  /** For builds without a screenshot: the repository path, set as type. */
+  /** For builds without a screenshot: the repository path; its seal stands in for a picture. */
   repo?: string;
-  tone?: string;
 };
 
 export const EXPERIMENTS: Experiment[] = [
@@ -277,7 +280,7 @@ export const EXPERIMENTS: Experiment[] = [
     detail: "The studio's own site. The name forms out of frost crystals above the line “Software that holds its shape.” Vite, TypeScript, canvas and GSAP.",
     role: "Design and development",
     href: "https://snowbros.me",
-    img: { src: "/hero/snowbros.webp", alt: "The SNOWBROS studio site, the name formed from frost crystals above 'Software that holds its shape.', in a browser window over frost on glass.", w: 1536, h: 1024 },
+    img: { src: "/work/snowbros-home.webp", alt: "The SNOWBROS studio site, the name formed from frost crystals above 'Software that holds its shape.'", w: 1440, h: 900 },
   },
   {
     id: "edge-ai",
@@ -295,7 +298,6 @@ export const EXPERIMENTS: Experiment[] = [
     role: "Author",
     href: "https://github.com/snowbros-labs/mentor-skill",
     repo: "snowbros-labs/mentor-skill",
-    tone: "#E8E6F3",
   },
   {
     id: "lunora",
@@ -303,8 +305,7 @@ export const EXPERIMENTS: Experiment[] = [
     context: "Storefront for handmade bouquets",
     detail: "A small e-commerce site for a bouquet studio: “Flowers Fade. Memories Don't.” Next.js, Supabase, GSAP and shadcn/ui.",
     role: "Sole developer",
-    href: "https://lunorastudio.vercel.app",
-    img: { src: "/hero/lunora.webp", alt: "Lunora Studio, 'Flowers Fade. Memories Don't.', in a browser window over a florist's table.", w: 1536, h: 1024 },
+    img: { src: "/work/lunora-home.webp", alt: "Lunora Studio: 'Flowers Fade. Memories Don't.' beside a hand holding a bouquet.", w: 1440, h: 900 },
   },
   {
     id: "cipher-clash",
@@ -314,17 +315,6 @@ export const EXPERIMENTS: Experiment[] = [
     role: "Sole developer",
     href: "https://github.com/VED2107/guesser",
     repo: "VED2107/guesser",
-    tone: "#F4E6D8",
-  },
-  {
-    id: "vogue",
-    title: "Shop by occasion",
-    context: "Vinny's Vogue catalogue",
-    detail: "Collections arranged like a wedding: bridal, festive, haldi, reception, mehendi and sangeet.",
-    role: "Sole developer",
-    href: "/work/vinnys-vogue",
-    internal: true,
-    img: { src: "/work/vogue-scroll.webp", alt: "Collections by occasion and the Festive Grace collection.", w: 1440, h: 900 },
   },
   {
     id: "creative-engineering",
@@ -334,17 +324,6 @@ export const EXPERIMENTS: Experiment[] = [
     role: "Author",
     href: "https://github.com/snowbros-labs/creative-engineering",
     repo: "snowbros-labs/creative-engineering",
-    tone: "#E1ECEA",
-  },
-  {
-    id: "swiftdrop-site",
-    title: "SwiftDrop's front door",
-    context: "Product site",
-    detail: "The download page for SwiftDrop, with the product's own transfer console as the hero.",
-    role: "Design and development",
-    href: "/work/swiftdrop",
-    internal: true,
-    img: { src: "/work/swiftdrop-site.webp", alt: "The SwiftDrop website: 'Send anything. Directly.' beside a transfer console.", w: 1440, h: 900 },
   },
   {
     id: "filmica",
@@ -354,7 +333,6 @@ export const EXPERIMENTS: Experiment[] = [
     role: "Sole developer",
     href: "https://github.com/VED2107/filmica",
     repo: "VED2107/filmica",
-    tone: "#EDE3EE",
   },
 ];
 
@@ -391,5 +369,5 @@ export const ABOUT = {
   principle: "Same input in, same result out. Accuracy over quantity.",
 };
 
-export { ARCHIVE, DISCOGRAPHY, EDUCATION, FILINGS, HONORS, NOW, ROLES, SITE, getFiling };
+export { DISCOGRAPHY, EDUCATION, FILINGS, HONORS, NOW, ROLES, SITE, getFiling };
 export type { Filing };

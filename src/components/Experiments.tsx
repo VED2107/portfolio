@@ -1,59 +1,26 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Experiment } from "@/lib/content";
-import { ArrowLeft, ArrowRight, CloseIcon, PauseIcon, PlayIcon } from "./icons";
+import { Seal } from "./Seal";
+import { ArrowLeft, ArrowRight, CloseIcon } from "./icons";
 
-const SPEED = 40; // px per second; the reference ran near 53, a touch calmer here
-
-/** One column width, varied heights: screens sit wide, photos at their own shape, repositories tall like posters. */
+/** One column width, varied heights: screens sit wide, photos at their own shape, repositories tall, with their seal. */
 function aspectOf(e: Experiment) {
   if (e.repo) return "3 / 4";
   return e.img ? `${e.img.w} / ${e.img.h}` : "4 / 3";
 }
 
 /**
- * A horizontal strip the visitor controls: native swipe and trackpad scroll, previous/next
- * buttons, and on a fine pointer a slow drift that the visitor can pause. The drift also stops on
- * hover, focus, pointer contact, a hidden tab, while off screen, and entirely with reduced motion.
- * Items are never duplicated, so screen readers meet each one once; the drift turns around at the ends.
+ * A horizontal strip the visitor moves: native swipe and trackpad scroll, the arrow keys, and
+ * previous/next buttons. It never moves by itself.
  */
 export function Experiments({ items, head }: { items: Experiment[]; head: React.ReactNode }) {
   const strip = useRef<HTMLUListElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [canDrift, setCanDrift] = useState(false);
   const [edges, setEdges] = useState({ start: true, end: false });
   const [active, setActive] = useState<Experiment | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const hold = useRef(0); // reasons to pause: hover, focus, touch, hidden, offscreen
-  const reasons = useRef(new Set<string>());
-  const dir = useRef(1);
-
-  const pause = useCallback((why: string, on: boolean) => {
-    if (on) reasons.current.add(why);
-    else reasons.current.delete(why);
-    hold.current = reasons.current.size;
-  }, []);
-
-  // Decide whether drift is offered at all.
-  useEffect(() => {
-    const fine = matchMedia("(hover: hover) and (pointer: fine)");
-    const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      const ok = fine.matches && !calm.matches;
-      setCanDrift(ok);
-      setPlaying(ok);
-    };
-    update();
-    fine.addEventListener("change", update);
-    calm.addEventListener("change", update);
-    return () => {
-      fine.removeEventListener("change", update);
-      calm.removeEventListener("change", update);
-    };
-  }, []);
 
   // Track the ends so the buttons can say when there's nothing further.
   useEffect(() => {
@@ -69,58 +36,9 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
     };
   }, []);
 
-  // Pause when the tab is hidden or the strip is off screen.
-  useEffect(() => {
-    const el = strip.current;
-    if (!el) return;
-    const vis = () => pause("hidden", document.hidden);
-    document.addEventListener("visibilitychange", vis);
-    const io = new IntersectionObserver(([e]) => pause("offscreen", !e.isIntersecting), { threshold: 0 });
-    io.observe(el);
-    return () => {
-      document.removeEventListener("visibilitychange", vis);
-      io.disconnect();
-    };
-  }, [pause]);
-
-  // The drift itself: a constant speed, no easing, ping-pong at the ends.
-  useEffect(() => {
-    if (!playing || !canDrift) return;
-    const el = strip.current;
-    if (!el) return;
-    let raf = 0;
-    let last = performance.now();
-    let carry = 0;
-    const step = (t: number) => {
-      const dt = Math.min(64, t - last);
-      last = t;
-      if (hold.current === 0) {
-        carry += (SPEED * dt) / 1000;
-        const px = Math.trunc(carry);
-        if (px !== 0) {
-          carry -= px;
-          const max = el.scrollWidth - el.clientWidth;
-          let next = el.scrollLeft + px * dir.current;
-          if (next >= max) {
-            next = max;
-            dir.current = -1;
-          } else if (next <= 0) {
-            next = 0;
-            dir.current = 1;
-          }
-          el.scrollLeft = next;
-        }
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, canDrift]);
-
   function nudge(d: 1 | -1) {
     const el = strip.current;
     if (!el) return;
-    dir.current = d;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: d * Math.max(280, el.clientWidth * 0.7), behavior: calm ? "auto" : "smooth" });
   }
@@ -141,41 +59,17 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
     <>
       <div className="wrap exp-head">
         {head}
-      <div className="exp-controls" role="group" aria-label="Experiments controls">
-        <button type="button" className="ctrl" onClick={() => nudge(-1)} disabled={edges.start} aria-label="Previous experiments">
-          <ArrowLeft />
-        </button>
-        <button type="button" className="ctrl" onClick={() => nudge(1)} disabled={edges.end} aria-label="Next experiments">
-          <ArrowRight />
-        </button>
-        {canDrift && (
-          <button type="button" className="ctrl ctrl-play" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing} aria-label={playing ? "Pause the moving strip" : "Play the moving strip"}>
-            {playing ? <PauseIcon /> : <PlayIcon />}
-            <span aria-hidden>{playing ? "Pause" : "Play"}</span>
+        <div className="exp-controls" role="group" aria-label="Experiments controls">
+          <button type="button" className="ctrl" onClick={() => nudge(-1)} disabled={edges.start} aria-label="Previous experiments">
+            <ArrowLeft />
           </button>
-        )}
-      </div>
+          <button type="button" className="ctrl" onClick={() => nudge(1)} disabled={edges.end} aria-label="Next experiments">
+            <ArrowRight />
+          </button>
+        </div>
       </div>
 
-      <ul
-        ref={strip}
-        className="strip"
-        data-snap={!playing}
-        aria-label="Experiments and smaller builds"
-        tabIndex={0}
-        onPointerEnter={() => pause("hover", true)}
-        onPointerLeave={() => pause("hover", false)}
-        onPointerDown={() => pause("touch", true)}
-        onPointerUp={() => window.setTimeout(() => pause("touch", false), 1200)}
-        onWheel={() => {
-          pause("wheel", true);
-          window.setTimeout(() => pause("wheel", false), 1500);
-        }}
-        onFocus={() => pause("focus", true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) pause("focus", false);
-        }}
-      >
+      <ul ref={strip} className="strip" aria-label="Experiments and smaller builds" tabIndex={0}>
         {items.map((e) => (
           <li key={e.id}>
             <button type="button" className="exp" onClick={(ev) => open(e, ev.currentTarget)} aria-haspopup="dialog">
@@ -183,9 +77,9 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
                 {e.img ? (
                   <Image src={e.img.src} alt={e.img.alt} fill sizes="(max-width: 760px) 80vw, 34vw" />
                 ) : (
-                  <span className="exp-type" style={{ "--tone": e.tone } as React.CSSProperties}>
-                    <span>Repository</span>
-                    <b>{e.repo}</b>
+                  <span className="exp-type">
+                    <Seal name={e.title} />
+                    <span className="t-meta">{e.repo}</span>
                   </span>
                 )}
               </span>
@@ -228,16 +122,11 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
               <p className="t-body" style={{ margin: 0, maxWidth: "62ch" }}>
                 {active.detail}
               </p>
-              {active.href &&
-                (active.internal ? (
-                  <Link href={active.href} className="arrow-link" onClick={close}>
-                    <span className="label">Read the case study</span> <span className="ar">→</span>
-                  </Link>
-                ) : (
-                  <a href={active.href} className="arrow-link" rel="noopener">
-                    <span className="label">{active.href.includes("github.com") ? "View the repository" : "Visit the site"}</span> <span className="ar up">↗</span>
-                  </a>
-                ))}
+              {active.href && (
+                <a href={active.href} className="arrow-link" rel="noopener">
+                  <span className="label">{active.href.includes("github.com") ? "View the repository" : "Visit the site"}</span> <span className="ar up">↗</span>
+                </a>
+              )}
             </div>
           </>
         )}

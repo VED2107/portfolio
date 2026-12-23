@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 
 /** The buttons that ripple. Links, cards and inputs never do. */
-const BUTTONS = ".icon-btn, .ctrl, .notes-toggle, .sheet-close";
+const BUTTONS = ".icon-btn, .ctrl, .notes-toggle";
 
 /**
  * The theme wave, in miniature: pressing a button sends a soft-edged ripple out from the exact
