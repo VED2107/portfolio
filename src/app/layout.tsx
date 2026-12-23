@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import { ViewTransition } from "react";
 import "./globals.css";
 import { ButtonWave } from "@/components/ButtonWave";
@@ -7,11 +7,12 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SITE } from "@/lib/site";
 
-// One neutral sans for everything you read, self-hosted at build time; a mono for small labels.
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap", weight: ["400", "500", "600"] });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", weight: ["400", "500"] });
+// Font files are committed: next/font/google fetches from Google during the build, and a bad response there failed a deploy.
+// One neutral sans for everything you read; a mono for small labels.
+const sans = localFont({ src: "./fonts/Geist.woff2", variable: "--font-geist", display: "swap", weight: "400 600" });
+const mono = localFont({ src: "./fonts/GeistMono.woff2", variable: "--font-geist-mono", display: "swap", weight: "400 500" });
 // One italic serif, for a single word per display line and the initial inside a seal.
-const serif = Instrument_Serif({ subsets: ["latin"], variable: "--font-serif-face", display: "swap", weight: "400", style: "italic" });
+const serif = localFont({ src: "./fonts/InstrumentSerif-Italic.woff2", variable: "--font-serif-face", display: "swap", weight: "400", style: "italic", adjustFontFallback: "Times New Roman" });
 
 const description =
   "Ved S. Chauhan, software engineer and founder of SNOWBROS in Gujarat, India. Research pipelines, native media software, static analysis and the applications real businesses run on, with the thinking left in.";
