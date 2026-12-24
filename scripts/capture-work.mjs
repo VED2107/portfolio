@@ -13,7 +13,7 @@ mkdirSync(out, { recursive: true });
 
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 };
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
-const AMR = "https://amr-drug-repurposing.vercel.app";
+const AMR = "https://amr-drug-repurposing.yaploft.tech";
 const STC = "https://stc.vercel.app";
 
 /** name, url, device, scroll offset, settle time in ms */

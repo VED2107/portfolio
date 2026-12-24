@@ -506,7 +506,7 @@ export const FILINGS: Filing[] = [
     status: "Research prototype, live. Predictions for the lab, not clinical evidence. Recognised with a Letter of Appreciation from Ganpat University's pharmacy college.",
     stack: ["Python", "RDKit", "scikit-learn", "AutoDock Vina", "PostgreSQL", "Supabase", "Docker", "Next.js"],
     links: [
-      { label: "Live site", href: "https://amr-drug-repurposing.vercel.app" },
+      { label: "Live site", href: "https://amr-drug-repurposing.yaploft.tech" },
       { label: "Repository", href: "https://github.com/VED2107/amr-drug-repurposing" },
     ],
     plate: { src: "/work/amr-dashboard.webp", alt: "The AMR research dashboard.", w: 2000, h: 1090 },
