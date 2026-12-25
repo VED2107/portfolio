@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# image sizes, made by scripts/build-images.mjs
+/public/i/
+
 # next.js
 /.next/
 /out/

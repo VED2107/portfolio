@@ -32,11 +32,16 @@
   --gutter: clamp(18px, 2.6vw, 40px);
   --max: 1520px;
   --header: 68px;
+  --r-card: clamp(20px, 2.1vw, 32px);
+  --pad-card: clamp(24px, 2.4vw, 40px);
   --gap: clamp(88px, 11vw, 176px);
 
   --ease-focus: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* real springs, sampled: damping 0.76 for what answers a hand, critically damped for what is large */
+  --spring: linear(0, 0.044, 0.148, 0.281, 0.421, 0.554, 0.671, 0.77, 0.849, 0.91, 0.955, 0.986, 1.006, 1.018, 1.024, 1.025, 1.024, 1.022, 1.018, 1.015, 1.011, 1.008, 1.006, 1.004, 1.002, 1.001, 1, 1, 1);
+  --spring-soft: linear(0, 0.046, 0.148, 0.271, 0.393, 0.506, 0.604, 0.686, 0.754, 0.809, 0.852, 0.887, 0.914, 0.934, 0.95, 0.962, 0.972, 0.979, 0.984, 0.988, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999, 1);
 
   color-scheme: light;
 }
@@ -241,7 +246,7 @@ figure {
 }
 .ar {
   display: inline-block;
-  transition: transform 240ms var(--ease-ui);
+  transition: transform 520ms var(--spring);
 }
 @media (hover: hover) {
   .arrow-link:hover .label {
@@ -329,8 +334,15 @@ figure {
   top: 0;
   z-index: 50;
   padding-top: env(safe-area-inset-top);
-  background: var(--canvas);
+  background: color-mix(in oklab, var(--canvas) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
   view-transition-name: site-header;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .site-header {
+    background: var(--canvas);
+    backdrop-filter: none;
+  }
 }
 .site-header .wrap {
   display: flex;
@@ -363,13 +375,7 @@ figure {
   min-height: 44px;
   padding-inline: 12px;
   font-size: 1rem;
-  color: var(--ink-2);
-  transition: color 160ms var(--ease-ui);
-}
-.hd-link:hover,
-.notes-toggle:hover,
-.hd-link[aria-current],
-.notes-toggle[aria-pressed="true"] {
+  /* full ink: grey text loses its contrast on glass when a dark cover passes behind */
   color: var(--ink);
 }
 .hd-link[aria-current]::after {
@@ -395,14 +401,14 @@ figure {
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  transition: transform 200ms var(--ease-ui), background-color 200ms var(--ease-ui);
+  transition: transform 520ms var(--spring), background-color 200ms var(--ease-ui);
 }
 :root[data-notes="on"] .notes-switch i {
   transform: translateX(10px);
   background: var(--accent);
 }
 .theme-btn svg {
-  transition: transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 620ms var(--spring);
 }
 :root[data-theme="dark"] .theme-btn svg {
   transform: rotate(180deg);
@@ -462,7 +468,7 @@ figure {
     opacity: 1;
     visibility: visible;
     transform: none;
-    transition: opacity 180ms var(--ease-ui), transform 220ms var(--ease-ui), visibility 0s;
+    transition: opacity 180ms var(--ease-ui), transform 520ms var(--spring), visibility 0s;
   }
 }
 .mail-row {
@@ -606,7 +612,7 @@ figure {
   inset: 14px;
   border-radius: 50%;
   background: var(--accent);
-  transition: scale 240ms var(--ease-ui);
+  transition: scale 520ms var(--spring);
 }
 .lens-point:hover::before {
   scale: 1.14;
@@ -636,24 +642,24 @@ figure {
   color: var(--ink-3);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .t-intro {
-    animation: focus-in 900ms var(--ease-focus);
-  }
   .lens-photos {
-    animation: focus-in 1300ms var(--ease-focus);
+    animation: iris 1400ms var(--spring-soft);
   }
   .lens-ring path {
     stroke-dasharray: 1;
-    animation: ring-draw 1100ms var(--ease-focus);
+    animation: ring-draw 1300ms var(--spring-soft);
   }
   .lens-point {
-    animation: point-land 1100ms var(--ease-focus);
+    animation: point-land 1500ms var(--spring);
   }
 }
-@keyframes focus-in {
+@keyframes iris {
   from {
-    filter: blur(18px);
-    opacity: 0.35;
+    clip-path: circle(6%);
+    transform: scale(1.3);
+  }
+  to {
+    clip-path: circle(50%);
   }
 }
 @keyframes ring-draw {
@@ -686,12 +692,334 @@ figure {
   }
 }
 
+/* ------------------------------------------------------------------ the opening: through the lens */
+
+/* Each part has its own animation of transform or opacity, on one shared piece of scroll. One number
+   driving them all reads better, but it makes the browser restyle every descendant on every frame. */
+.wall {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .opening {
+      /* Opening.tsx replaces these with measurements */
+      --cx: 72%;
+      --cy: 50%;
+      --r: 200px;
+      --grow: 8;
+      --pin: 0px;
+      margin-top: calc(-1 * (var(--header) + env(safe-area-inset-top)));
+    }
+    :where(.opening) :where(.intro-text, .lens-cap, .lens, .lens-glass, .wall, .wall-plane, .wall-row, .wall-line),
+    :where(.wall)::after {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: var(--pin) calc(var(--pin) + 90svh);
+    }
+    .opening::after {
+      content: "";
+      display: block;
+      height: 115svh;
+    }
+    /* keyboard focus on the intro brings it back, whatever the scroll position */
+    .opening:has(:focus-visible) :is(.intro-text, .lens-cap, .lens, .lens-glass, .wall) {
+      animation: none;
+    }
+    .opening-stage {
+      position: sticky;
+      top: calc(-1 * var(--pin));
+      display: grid;
+      align-items: center;
+      min-height: 100svh;
+      padding-top: calc(var(--header) + env(safe-area-inset-top));
+      overflow: clip;
+    }
+    .opening .intro-text,
+    .opening .lens-cap {
+      animation-name: open-words;
+    }
+    .opening .lens {
+      z-index: 2;
+      animation-name: open-ring;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+    .opening .lens-glass {
+      animation-name: open-glass;
+    }
+    .wall {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: clip;
+      background: #0a0a0a;
+      color: #f5f5f5;
+      pointer-events: none;
+      opacity: 0;
+      animation-name: open-wall, open-shown;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6), linear;
+    }
+    .wall-plane {
+      --tile: max(34vw, 46svh);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      gap: 1.4vw;
+      translate: -50% -50%;
+      rotate: -11deg;
+      animation-name: open-plane;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+    .wall-row {
+      display: flex;
+      gap: 1.4vw;
+      animation-name: open-row;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+    .wall-row span {
+      position: relative;
+      flex: none;
+      width: var(--tile);
+      aspect-ratio: 16 / 10;
+    }
+    .wall-row img {
+      object-fit: cover;
+      object-position: 0 0;
+    }
+    .wall::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #0a0a0a;
+      opacity: 0.62;
+      animation-name: open-dim;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+    .wall-line {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      margin: 0;
+      font-size: clamp(2.75rem, 9.5vw, 10rem);
+      font-weight: 500;
+      letter-spacing: -0.055em;
+      line-height: 1;
+      animation-name: open-line;
+    }
+  }
+}
+@keyframes open-words {
+  45%,
+  to {
+    opacity: 0;
+    filter: blur(12px);
+  }
+}
+/* the ring and the hole behind it grow by the same amount on the same curve */
+@keyframes open-ring {
+  to {
+    scale: var(--grow);
+  }
+}
+@keyframes open-wall {
+  from {
+    clip-path: circle(var(--r) at var(--cx) var(--cy));
+  }
+  to {
+    clip-path: circle(calc(var(--r) * var(--grow)) at var(--cx) var(--cy));
+  }
+}
+@keyframes open-shown {
+  17%,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes open-glass {
+  36%,
+  to {
+    opacity: 0;
+  }
+}
+@keyframes open-plane {
+  from {
+    scale: 1.3;
+  }
+}
+@keyframes open-row {
+  from {
+    translate: calc(var(--way) * 7vw);
+  }
+  to {
+    translate: calc(var(--way) * -7vw);
+  }
+}
+@keyframes open-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes open-line {
+  from,
+  80% {
+    opacity: 0;
+    scale: 1.08;
+  }
+}
+
+/* ------------------------------------------------------------------ cards */
+
+/* one card shape everywhere: a continuous corner where the browser can draw one */
+.card {
+  display: block;
+  position: relative;
+  overflow: clip;
+  border-radius: var(--r-card);
+  corner-shape: squircle;
+  background: var(--panel);
+  color: var(--ink);
+}
+a.card,
+button.card {
+  transition: scale 520ms var(--spring);
+}
+a.card:active,
+button.card:active {
+  scale: 0.985;
+  transition-duration: 100ms;
+}
+.card h3,
+.card p {
+  margin: 0;
+}
+.card .t-body {
+  margin-top: 8px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* a card leans towards the pointer and catches the light; what it holds moves a little further */
+  :is(a, button).card,
+  .sky {
+    --x: 0.5;
+    --y: 0.5;
+    transition: transform 700ms var(--spring), scale 520ms var(--spring);
+  }
+  :is(a, button).card:hover,
+  .sky:hover {
+    transform: perspective(1100px) rotateX(calc((0.5 - var(--y)) * 7deg)) rotateY(calc((var(--x) - 0.5) * 7deg));
+    transition-duration: 220ms, 520ms;
+    transition-timing-function: var(--ease-focus), var(--spring);
+  }
+  :is(a, button).card::after,
+  .sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at calc(var(--x) * 100%) calc(var(--y) * 100%), rgb(255 255 255 / 0.3), transparent 46%);
+    opacity: 0;
+    transition: opacity 320ms var(--ease-ui);
+  }
+  :is(a, button).card:hover::after,
+  .sky:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ words */
+
+/* each word rises out of its own line: the clip gives back exactly what the movement takes */
+.w {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  h1 .w {
+    animation: rise 900ms var(--spring-soft) calc(80ms + var(--i) * 32ms) backwards;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(1.05em);
+    clip-path: inset(-0.2em -0.2em 1.05em);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-0.2em -0.2em -0.3em);
+  }
+}
+
 /* ------------------------------------------------------------------ covers */
 
-.work {
-  display: grid;
-  gap: var(--gap);
-  padding-top: clamp(56px, 6vw, 96px);
+/* Every project has a room in its product's own colour, on the homepage and at the top of its case study. */
+.room {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.work .room {
+  padding-block: clamp(56px, 7.5vw, 120px);
+}
+.case-room[data-room] {
+  padding-bottom: clamp(36px, 5vw, 80px);
+}
+.room[data-room="amr-drug-repurposing"] {
+  --canvas: #382dbd;
+  --ink: #fff;
+  --ink-2: #dedbff;
+  --ink-3: #c9c5ff;
+  --line: #5a50d6;
+  --focus: #fff;
+}
+.room[data-room="nova"] {
+  --canvas: #000;
+  --ink: #f5f5f5;
+  --ink-2: #a8a8a8;
+  --ink-3: #8f8f8f;
+  --line: #2a2a2a;
+  --focus: #f08a70;
+}
+.room[data-room="snowbros-atlas"] {
+  --canvas: #d5e4da;
+  --ink: #17211b;
+  --ink-2: #3c4a41;
+  --ink-3: #4d5c52;
+  --line: #b4c8bb;
+  --focus: #17211b;
+}
+.room[data-room="stc-academy"] {
+  --canvas: #ffd85a;
+  --ink: #221d0c;
+  --ink-2: #4a4020;
+  --ink-3: #5b4f28;
+  --line: #e0b935;
+  --focus: #221d0c;
+}
+.room:is([data-room="vinnys-atelier"], [data-room="accounic"]) {
+  --canvas: #0f4a47;
+  --ink: #f3faf7;
+  --ink-2: #bdd6cf;
+  --ink-3: #a5c4bc;
+  --line: #2b6661;
+  --focus: #fff;
+}
+.room[data-room="vinnys-vogue"] {
+  --canvas: #f3e8de;
+  --ink: #221a12;
+  --ink-2: #574a3d;
+  --ink-3: #6b5c4d;
+  --line: #ddcdbd;
+  --focus: #221a12;
+}
+.room[data-room="swiftdrop"] {
+  --canvas: #121014;
+  --ink: #f6f4f7;
+  --ink-2: #b3aeb8;
+  --ink-3: #98929e;
+  --line: #2e2a33;
+  --focus: #ff8a6b;
 }
 .cover-clip {
   display: block;
@@ -702,7 +1030,9 @@ figure {
 }
 .cover {
   position: relative;
-  overflow: hidden;
+  overflow: clip; /* not hidden: that would make the cover the scroller its own timeline measures */
+  border-radius: var(--r-card);
+  corner-shape: squircle;
   aspect-ratio: var(--ratio);
 }
 .cover picture,
@@ -719,6 +1049,7 @@ figure {
 }
 @media (max-width: 760px) {
   .cover {
+    border-radius: 0;
     aspect-ratio: var(--ratio-phone, var(--ratio));
   }
   /* on a phone the console is the picture; the headline beside it would be unreadable */
@@ -787,14 +1118,26 @@ figure {
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
+    .feature-full .cover > :is(picture, video),
+    .pair .cover > picture {
+      animation: settle-back linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
   }
 }
 @keyframes aperture {
   from {
-    clip-path: inset(9% 11%);
+    clip-path: inset(9% 11% round 48px);
   }
   to {
-    clip-path: inset(0);
+    clip-path: inset(0 round 0px);
+  }
+}
+
+@keyframes settle-back {
+  from {
+    transform: scale(1.14);
   }
 }
 
@@ -902,6 +1245,9 @@ figure {
   outline-offset: -4px;
   outline-color: #f08a70;
 }
+.reel-light {
+  display: none;
+}
 .reel {
   cursor: ew-resize;
   touch-action: pan-y;
@@ -982,13 +1328,66 @@ figure {
   }
 }
 
-/* every case study, one line each */
-.index ul {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
+/* the two projects without a room of their own */
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px;
+  padding-top: var(--gap);
 }
+.more .card {
+  height: clamp(440px, 46vw, 680px);
+  padding: var(--pad-card);
+}
+.more .arrow-link {
+  justify-self: start;
+}
+.more-vogue .logo {
+  float: right;
+  margin-left: 16px;
+  width: 72px;
+  height: 72px;
+}
+.more-shot {
+  position: absolute;
+  inset: 40% calc(-1 * var(--pad-card)) 0 var(--pad-card);
+  overflow: clip;
+  border-radius: 16px 0 0;
+  box-shadow: 0 24px 60px rgb(60 38 16 / 0.18);
+  transition: translate 700ms var(--spring-soft);
+}
+.more-shot img {
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+/* the mark, too big for its card, with the point always in view */
+.more-site .logo {
+  position: absolute;
+  right: 9%;
+  bottom: -34%;
+  width: 96%;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  transition: rotate 900ms var(--spring-soft);
+}
+@media (hover: hover) {
+  .more-vogue:hover .more-shot {
+    translate: calc((var(--x, 0.5) - 0.8) * 36px) calc((var(--y, 0.5) - 0.9) * 36px);
+  }
+  /* turning towards the pointer, as the lens on the first screen does */
+  .more-site:hover .logo {
+    rotate: calc((var(--y, 0.5) - 0.7) * 60deg);
+  }
+}
+@media (max-width: 860px) {
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .index-row {
+  position: relative;
   display: grid;
   grid-template-columns: 52px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr);
   align-items: center;
@@ -996,21 +1395,40 @@ figure {
   padding-block: 12px;
   border-top: 1px solid var(--line);
 }
-.index li:last-child .index-row {
-  border-bottom: 1px solid var(--line);
+/* a small lens opens on the project under the pointer */
+.index-peek {
+  display: none;
 }
-.index-title {
-  font-size: 1.3125rem;
-  font-weight: 500;
-  letter-spacing: -0.024em;
-}
-.index-what {
-  color: var(--ink-2);
+@media (hover: hover) and (min-width: 1100px) {
+  .index-peek {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 0;
+    width: 340px;
+    aspect-ratio: 16 / 10;
+    translate: 0 -50%;
+    pointer-events: none;
+    clip-path: circle(0% at 50% 50%);
+    transition: clip-path 200ms var(--ease-ui);
+  }
+  .index-peek img {
+    object-fit: cover;
+    object-position: 0 0;
+    transform: scale(1.12);
+    transition: transform 700ms var(--ease-focus);
+  }
+  .index-row:is(:hover, :focus-visible) .index-peek {
+    z-index: 3;
+    clip-path: circle(75% at 50% 50%);
+    transition: clip-path 520ms var(--ease-focus) 60ms;
+  }
+  .index-row:is(:hover, :focus-visible) .index-peek img {
+    transform: none;
+  }
 }
 @media (hover: hover) {
-  .index ul:hover .index-row:not(:hover) {
-    color: var(--ink-3);
-  }
   .index-row {
     transition: color 160ms var(--ease-ui);
   }
@@ -1025,10 +1443,6 @@ figure {
   }
   .index-row .t-meta {
     display: none;
-  }
-  .index-what {
-    font-size: 1rem;
-    line-height: 1.35;
   }
 }
 
@@ -1095,13 +1509,13 @@ figure {
 .feature:has(.feature-link:focus-visible) :is(.note-dot, .note-card) {
   opacity: 1;
   transform: none;
-  transition: transform 240ms var(--ease-ui) calc(var(--n) * 70ms), opacity 160ms var(--ease-ui) calc(var(--n) * 70ms);
+  transition: transform 520ms var(--spring) calc(var(--n) * 70ms), opacity 160ms var(--ease-ui) calc(var(--n) * 70ms);
 }
 @media (hover: hover) and (pointer: fine) {
   .feature:hover :is(.note-dot, .note-card) {
     opacity: 1;
     transform: none;
-    transition: transform 240ms var(--ease-ui) calc(var(--n) * 70ms + 160ms), opacity 160ms var(--ease-ui) calc(var(--n) * 70ms + 160ms);
+    transition: transform 520ms var(--spring) calc(var(--n) * 70ms + 160ms), opacity 160ms var(--ease-ui) calc(var(--n) * 70ms + 160ms);
   }
 }
 .pair .note-card {
@@ -1164,6 +1578,25 @@ figure {
   letter-spacing: -0.07em;
   color: #e9c469;
 }
+/* the light crosses the gold as the page moves */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .honor-1 {
+      padding: 0.1em 0.12em 0.1em 0.05em;
+      margin: -0.1em 0 -0.1em -0.1em;
+      background: linear-gradient(105deg, #c9983a 0%, #e9c469 32%, #fff6d6 48%, #f3d583 56%, #b98a2e 100%) 100% 0 / 260% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: foil linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes foil {
+  to {
+    background-position: 0 0;
+  }
+}
 .honor-1 .serif {
   font-size: 0.72em;
   margin-left: 0.04em;
@@ -1178,12 +1611,16 @@ figure {
 .honor-rest {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(48px, 6vw, 96px) 24px;
+  gap: 20px;
   margin: clamp(72px, 9vw, 144px) 0 0;
   padding: 0;
   list-style: none;
 }
 .honor-rest li {
+  padding: var(--pad-card);
+  border-radius: var(--r-card);
+  corner-shape: squircle;
+  background: #1a1713;
   display: grid;
   align-content: start;
   gap: 24px;
@@ -1192,12 +1629,10 @@ figure {
   grid-column: span 5;
 }
 .honor-rest li:nth-child(2) {
-  grid-column: 7 / -1;
+  grid-column: span 7;
 }
 .honor-rest li:nth-child(3) {
   grid-column: 1 / -1;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
 }
 .honor-rest .t-meta {
   margin: 10px 0 12px;
@@ -1338,10 +1773,9 @@ figure {
 .strip {
   --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
   display: flex;
-  align-items: end;
-  gap: clamp(16px, 2vw, 32px);
-  margin: 36px 0 0;
-  padding: 6px var(--edge) 12px;
+  gap: 20px;
+  margin: clamp(12px, 2vw, 32px) 0 0;
+  padding: 24px var(--edge) 32px;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -1353,52 +1787,77 @@ figure {
   display: none;
 }
 .strip li {
-  flex: 0 0 clamp(248px, 27vw, 400px);
+  flex: 0 0 clamp(280px, 28vw, 420px);
   scroll-snap-align: start;
 }
 .exp {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  height: clamp(420px, 40vw, 580px);
   text-align: left;
+}
+.exp-cap {
+  display: grid;
+  gap: 6px;
+  padding: var(--pad-card) 72px 24px var(--pad-card);
+  line-height: 1.15;
+}
+.exp-cap b {
+  font-size: clamp(1.5rem, 1.9vw, 1.875rem);
+  font-weight: 500;
+  letter-spacing: -0.032em;
+}
+.exp-cap span {
+  font-size: 1rem;
+  color: var(--ink-2);
 }
 .exp-media {
   position: relative;
-  display: block;
-  overflow: hidden;
-  background: var(--panel);
+  flex: 1;
+  overflow: clip;
 }
 .exp-media img {
   object-fit: cover;
+  object-position: 0 0;
+  transition: transform 700ms var(--ease-focus);
 }
 .exp-type {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 16% 14%;
+  padding: 0 18% 22%;
 }
 .exp-type .t-meta {
   position: absolute;
-  left: 16px;
-  bottom: 14px;
+  left: var(--pad-card);
+  right: var(--pad-card);
+  bottom: 28px;
+  overflow-wrap: anywhere;
 }
-.exp-cap {
+.exp-plus {
+  position: absolute;
+  top: 20px;
+  right: 20px;
   display: grid;
-  padding-top: 12px;
-  line-height: 1.4;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--canvas);
+  transition: rotate 520ms var(--spring);
 }
-.exp-cap b {
-  font-weight: 500;
-}
-.exp-cap span {
-  font-size: 0.9375rem;
-  color: var(--ink-2);
+.exp-plus svg {
+  width: 20px;
 }
 @media (hover: hover) {
-  .exp:hover b {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
+  .exp:hover .exp-plus {
+    rotate: 90deg;
+  }
+  .exp:hover img {
+    transform: scale(1.04);
   }
 }
 
@@ -1410,18 +1869,44 @@ dialog.sheet {
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r-card);
+  corner-shape: squircle;
   background: var(--canvas);
   color: var(--ink);
   overflow: auto;
   overscroll-behavior: contain;
 }
 dialog.sheet::backdrop {
-  background: rgb(14 14 12 / 0.72);
+  background: rgb(14 14 12 / 0.5);
+  backdrop-filter: blur(28px) saturate(1.4);
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* grows out of what was pressed, and goes back to it (open-from.ts); both can be interrupted */
+  dialog.sheet {
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--ds, 0.9));
+    opacity: 0;
+    transition: transform 280ms var(--ease-ui), opacity 200ms var(--ease-ui) 60ms, display 280ms allow-discrete, overlay 280ms allow-discrete;
+  }
   dialog.sheet[open] {
-    animation: focus-in 260ms var(--ease-focus);
+    transform: none;
+    opacity: 1;
+    transition: transform 640ms var(--spring-soft), opacity 160ms var(--ease-ui), display 640ms allow-discrete, overlay 640ms allow-discrete;
+  }
+  dialog.sheet::backdrop {
+    opacity: 0;
+    transition: opacity 280ms var(--ease-ui), display 280ms allow-discrete, overlay 280ms allow-discrete;
+  }
+  dialog.sheet[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    dialog.sheet[open] {
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--ds, 0.9));
+      opacity: 0;
+    }
+    dialog.sheet[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
 .sheet-body {
@@ -1434,7 +1919,7 @@ dialog.sheet::backdrop {
   z-index: 2;
   top: 10px;
   float: right;
-  margin: 10px 10px 0 0;
+  margin: 10px 10px -54px 0; /* takes no room: it floats on the picture */
   background: var(--canvas);
 }
 dialog.lightbox {
@@ -1520,6 +2005,7 @@ dialog.lightbox .sheet-close {
   grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
   gap: 24px;
   padding-top: clamp(24px, 4vw, 56px);
+  padding-bottom: var(--gap);
 }
 .case-main {
   display: contents;
@@ -1547,7 +2033,7 @@ dialog.lightbox .sheet-close {
   padding-block: 6px;
   color: var(--ink-3);
   font-size: 1rem;
-  transition: color 160ms var(--ease-ui), transform 260ms var(--ease-ui);
+  transition: color 160ms var(--ease-ui), transform 520ms var(--spring);
 }
 .toc a:hover {
   color: var(--ink);
@@ -1562,7 +2048,7 @@ dialog.lightbox .sheet-close {
   border-radius: 50%;
   background: var(--accent);
   scale: 0;
-  transition: scale 260ms var(--ease-ui);
+  transition: scale 520ms var(--spring);
 }
 .toc a[aria-current="true"] {
   color: var(--ink);
@@ -1835,15 +2321,30 @@ dialog.lightbox .sheet-close {
 
 /* ------------------------------------------------------------------ about */
 
+/* the portrait fills the right of the first screen, up under the glass header */
 .about-top {
   display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  align-items: end;
-  gap: clamp(28px, 5vw, 88px);
-  padding-block: clamp(32px, 5vw, 80px) clamp(48px, 7vw, 112px);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  min-height: 100svh;
+  margin-top: calc(-1 * (var(--header) + env(safe-area-inset-top)));
+}
+.about-top h1 {
+  align-self: end;
+  max-width: 17ch;
+  padding: calc(var(--header) + 40px) clamp(24px, 4vw, 72px) clamp(48px, 8vw, 128px) max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+  box-sizing: content-box;
+  font-size: clamp(2.125rem, 4.1vw, 4.5rem);
+}
+.about-top figure {
+  position: relative;
+  overflow: clip;
 }
 .about-top img {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .scope {
   background: #000;
@@ -1865,70 +2366,339 @@ dialog.lightbox .sheet-close {
   text-align: center;
   text-wrap: balance;
 }
-.about-row {
+/* the opening: the ring rolls into place around Ved, then you pass through it into the photograph */
+.about-ring {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-top figure {
+    --r0: 11.5vw;
+    --at-x: 64%;
+    --at-y: 50%;
+    --open-for: 2100ms;
+  }
+  html:not([data-from-lens]) .about-top figure {
+    --opening: portrait-opens var(--open-for) backwards;
+  }
+  .about-top img {
+    animation: var(--opening, none 0s);
+  }
+  html:not([data-from-lens]) .about-ring {
+    display: block;
+    position: absolute;
+    left: var(--at-x);
+    top: var(--at-y);
+    width: calc(var(--r0) * 2.44);
+    aspect-ratio: 1;
+    margin: calc(var(--r0) * -1.22) 0 0 calc(var(--r0) * -1.22);
+    visibility: hidden;
+    animation: ring-passes var(--open-for) both;
+  }
+  .about-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: calc(var(--r0) * 0.12) solid var(--ink);
+    border-radius: 50%;
+    mask-image: conic-gradient(from 120deg, #000 300deg, transparent 0);
+  }
+  .about-ring::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(var(--r0) * -0.02);
+    width: calc(var(--r0) * 0.22);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    translate: 0 -50%;
+  }
+  @media (max-width: 860px) {
+    .about-top figure {
+      --r0: 27vw;
+      --at-x: 57%;
+    }
+  }
+  /* the word does what it says */
+  .about-top h1 em {
+    display: inline-block;
+    animation: turn-once 950ms var(--spring-soft) 1500ms backwards;
+  }
+}
+/* the clip and the ring share every step, so the ring is always the edge of the opening */
+@keyframes portrait-opens {
+  0% {
+    clip-path: circle(0px at var(--at-x) var(--at-y));
+    animation-timing-function: var(--spring-soft);
+  }
+  46% {
+    clip-path: circle(var(--r0) at var(--at-x) var(--at-y));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  100% {
+    clip-path: circle(calc(var(--r0) * 10) at var(--at-x) var(--at-y));
+  }
+}
+@keyframes ring-passes {
+  0% {
+    visibility: visible;
+    transform: scale(0) rotate(-250deg);
+    animation-timing-function: var(--spring-soft);
+  }
+  46% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  100% {
+    visibility: hidden;
+    transform: scale(10);
+  }
+}
+@keyframes turn-once {
+  from {
+    transform: rotate(-1turn);
+  }
+}
+.about-story {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 24px;
-  padding-top: clamp(72px, 9vw, 144px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(40px, 5vw, 72px) clamp(32px, 8vw, 144px);
+  padding-top: var(--gap);
 }
-.about-row > .t-h2 {
-  max-width: 12ch;
+.about-story > h2 {
+  grid-column: 1 / -1;
+  font-size: clamp(2.75rem, 8vw, 8.5rem);
+  line-height: 0.96;
 }
-.about-row:last-child {
-  padding-bottom: var(--gap);
+.story-text {
+  gap: 1.7em;
+  max-width: 30em;
+  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+  line-height: 1.36;
+  letter-spacing: -0.02em;
 }
-.about-pics {
+.story-pics {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: end;
-  gap: clamp(16px, 3vw, 48px);
-  padding-top: clamp(72px, 9vw, 144px);
+  gap: 16px;
+  align-content: start;
 }
-.about-pics img {
+.story-pics figure {
+  position: relative;
+}
+.story-pics figure {
+  overflow: clip;
+  border-radius: var(--r-card);
+  corner-shape: squircle;
+}
+.story-pics img {
   width: 100%;
 }
-.about-pics figcaption {
-  margin-top: 10px;
-  font-size: 0.9375rem;
-  color: var(--ink-2);
+/* a caption on glass, dark enough to read over any photograph */
+.story-pics figcaption {
+  position: absolute;
+  inset: auto 14px 14px;
+  width: fit-content;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgb(20 19 17 / 0.62);
+  backdrop-filter: blur(18px) saturate(1.6);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
-.rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.rows li {
+/* at a glance: four cards, no two alike */
+.glance {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 140px;
-  gap: 6px 28px;
-  padding-block: 20px;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: var(--gap);
 }
-.rows .t-body {
-  font-size: 1.0625rem;
-  line-height: 1.5;
+.glance .card {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 4;
+  min-height: clamp(220px, 22vw, 340px);
+  padding: var(--pad-card);
 }
-.rows .t-meta {
-  padding-top: 3px;
-  text-align: right;
+.glance .t-meta {
+  margin-top: auto;
+  padding-top: 24px;
+}
+.glance .t-body {
+  max-width: 52ch;
+}
+.glance .glance-studio {
+  --ink: #fff;
+  --ink-2: #c6cbd2;
+  --ink-3: #a4abb5;
+  grid-column: span 8;
+  container-type: inline-size;
+  min-height: clamp(380px, 40vw, 600px);
+  background: linear-gradient(168deg, #0c1220 0%, #23344e 58%, #9fb6cc 128%);
+}
+.glance-studio .glance-name {
+  margin: auto 0 clamp(20px, 3vw, 48px) -0.05em;
+  font-size: 16.4cqw;
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  background: linear-gradient(180deg, #fff 20%, #8fa9c4 100%);
+  background-clip: text;
+  color: transparent;
+}
+.glance-studio .t-meta {
+  margin-top: 0;
+}
+.glance .glance-study {
+  grid-column: span 8;
+}
+/* the sky over Patan: its colour and its sun follow the real time */
+.glance .sky {
+  --ink: #1c0e05;
+  --ink-2: #3a1c0b;
+  background: linear-gradient(180deg, #f6c069, #ec7f45);
+}
+.glance .sky[data-sky="day"] {
+  --ink: #0b1c2b;
+  --ink-2: #24394b;
+  background: linear-gradient(180deg, #8fc3ea, #dcedf7);
+}
+.glance .sky[data-sky="night"] {
+  --ink: #f3f1ff;
+  --ink-2: #b9b8d6;
+  background: linear-gradient(180deg, #0b0d24, #2a2a5c);
+}
+.sky svg {
+  width: min(100%, 320px);
+  margin: 0 auto auto;
+}
+.sky line {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.sky g {
+  transform-origin: 128px 128px;
+}
+.sky circle {
+  fill: #d42f12;
+}
+.sky[data-sky="night"] circle {
+  fill: #ff7a55;
+}
+.sky .sky-time {
+  margin-top: 20px;
+  font-size: clamp(2.75rem, 5vw, 4.75rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.sky h3 {
+  margin-top: 10px;
+}
+@media (max-width: 860px) {
+  .glance .card:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+}
+.about-ship {
+  padding-block: var(--gap);
+}
+.about-ship > h2 {
+  font-size: clamp(2.75rem, 8vw, 8.5rem);
+  line-height: 0.96;
+}
+.ship {
+  margin: clamp(32px, 5vw, 72px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ship .index-row {
+  grid-template-columns: 20px minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  padding-block: clamp(12px, 1.3vw, 20px);
+}
+.ship li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.ship h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.1vw, 2.875rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.042em;
+}
+.ship .link {
+  text-decoration-color: transparent;
+}
+.ship .link:hover {
+  text-decoration-color: currentColor;
+}
+.ship-point {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 22%, transparent);
+  transition: scale 520ms var(--spring);
+}
+.ship-point:not([data-room]) {
+  background: var(--accent);
+}
+@media (hover: hover) {
+  .index-row:hover .ship-point {
+    scale: 1.35;
+  }
 }
 @media (max-width: 860px) {
   .about-top,
-  .about-row,
-  .about-pics,
-  .rows li {
+  .about-story {
     grid-template-columns: minmax(0, 1fr);
   }
+  .about-top {
+    min-height: 0;
+  }
   .about-top figure {
-    width: 72%;
-    margin-left: auto;
-  }
-  .rows .t-meta {
     order: -1;
-    padding: 0;
-    text-align: left;
+    aspect-ratio: 4 / 5;
   }
-    .scope img {
+  .about-top h1 {
+    padding: 32px var(--gutter) 64px;
+  }
+  .story-pics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .story-pics img {
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+  /* too small a picture to write on */
+  .story-pics figure {
+    overflow: visible;
+    border-radius: 0;
+  }
+  .story-pics img {
+    border-radius: var(--r-card);
+  }
+  .story-pics figcaption {
+    position: static;
+    padding: 10px 0 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+  .ship .index-row {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .ship .t-body {
+    grid-column: 2;
+    font-size: 1rem;
+  }
+  .scope img {
     aspect-ratio: 1.85;
   }
 }
@@ -1978,9 +2748,20 @@ dialog.lightbox .sheet-close {
 
 /* ------------------------------------------------------------------ footer */
 
+/* the page ends inside the point of the mark */
 .footer {
+  --canvas: #e8583a;
+  --panel: #e8583a;
+  --ink: #160704;
+  --ink-2: #250c06;
+  --ink-3: #250c06;
+  --line: #b93f24;
+  --accent: #fff4e8;
+  --focus: #160704;
   padding-block: clamp(72px, 9vw, 144px) calc(28px + env(safe-area-inset-bottom));
-  background: var(--panel);
+  overflow: clip;
+  background: var(--canvas);
+  color: var(--ink);
 }
 .footer-top {
   display: flex;
@@ -2062,8 +2843,33 @@ dialog.lightbox .sheet-close {
   font-size: 0.9375rem;
   color: var(--ink-2);
 }
-.clock {
-  font-variant-numeric: tabular-nums;
+/* the name, last, rising out of the end of the page */
+.wordmark {
+  container-type: inline-size;
+  margin-top: clamp(24px, 4vw, 64px);
+}
+.wordmark p {
+  margin: 0 0 0 -0.05em;
+  font-size: 17.9cqw;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wordmark p {
+      animation: rise cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes focus-pull {
+  from {
+    filter: blur(10px);
+    opacity: 0.2;
+  }
 }
 @media (max-width: 860px) {
   .footer-top {
@@ -2083,6 +2889,605 @@ dialog.lightbox .sheet-close {
   }
 }
 
+/* ------------------------------------------------------------------ scenes */
+
+/* Each project arrives the way it works. All of it is scroll-driven and decorative: without scroll
+   timelines, or with reduced motion, every section is simply in place. */
+.stairs,
+.beads {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* AMR: a capsule rises over the wall and opens into the room */
+    .work {
+      position: relative;
+      z-index: 3;
+      margin-top: -45svh;
+    }
+    .opening::after {
+      height: 160svh;
+    }
+    .work > .room:first-of-type {
+      animation: capsule linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+
+    /* NOVA: the lights go down, and scrolling seeks */
+    .feature-screen {
+      view-timeline: --film;
+    }
+    .feature-screen .feature-hold {
+      height: 260svh;
+    }
+    .feature-screen .feature-art {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: center;
+      width: 100%;
+      height: 100svh;
+      padding-top: calc(var(--header) / 2);
+      overflow: clip;
+    }
+    .feature-screen .cover-clip {
+      width: min(100%, calc((100svh - var(--header) - 130px) * 1.6));
+      margin-inline: auto;
+      animation: lights-down linear both;
+      animation-timeline: --film;
+      animation-range: entry 0% entry 100%;
+    }
+    .feature-screen .cover {
+      overflow: visible;
+    }
+    .feature-screen .reel-light {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      /* blurred at a sixth of the size and enlarged: the same light for a fraction of the work */
+      inset: -4% auto auto -4%;
+      width: 18%;
+      height: 18%;
+      transform: scale(6);
+      transform-origin: 0 0;
+      filter: blur(12px) saturate(1.7);
+      opacity: 0.6;
+    }
+    .feature-screen .reel:not(:hover) img {
+      animation: cut-in linear both;
+      animation-timeline: --film;
+      animation-range: contain calc(var(--i) * 18%) contain calc(var(--i) * 18% + 0.1%);
+    }
+    .feature-screen .reel:not(:hover) img:first-child {
+      animation: none;
+      visibility: visible !important;
+    }
+
+    /* Atlas: the graph draws itself while the ring turns into place */
+    .feature-side {
+      view-timeline: --graph;
+    }
+    .feature-side .atlas-ring {
+      animation: turn-in linear both;
+      animation-timeline: --graph;
+      animation-range: entry 0% cover 50%;
+    }
+    .feature-side .ring-edges path {
+      stroke-dasharray: 1;
+      animation: ring-draw linear both;
+      animation-timeline: --graph;
+      animation-range: entry 30% cover 55%;
+    }
+
+    /* STC: the next room arrives one step at a time */
+    .stairs {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      height: 25vw;
+      margin-top: clamp(24px, 4vw, 64px);
+      margin-bottom: calc(-1 * clamp(56px, 7.5vw, 120px));
+      overflow: clip;
+      view-timeline: --stairs;
+    }
+    .stairs i {
+      height: calc(var(--s) * 3.6vw);
+      margin-right: -1px;
+      background: #ffd85a;
+      animation: step-up linear both;
+      animation-timeline: --stairs;
+      animation-range: entry calc(var(--s) * 9%) entry calc(var(--s) * 9% + 50%);
+    }
+    .stairs i:nth-child(1) { --s: 1; }
+    .stairs i:nth-child(2) { --s: 2; }
+    .stairs i:nth-child(3) { --s: 3; }
+    .stairs i:nth-child(4) { --s: 4; }
+    .stairs i:nth-child(5) { --s: 5; }
+    .stairs b {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 5vw;
+      height: 5vw;
+      border-radius: 50%;
+      background: #f39c12;
+      animation: climb linear both;
+      animation-timeline: --stairs;
+      animation-range: entry 85% cover 78%;
+    }
+
+    /* the pair pass each other */
+    .pair {
+      view-timeline: --pair;
+    }
+    .pair .feature {
+      animation: pass linear both;
+      animation-timeline: --pair;
+    }
+    .pair .feature-tall {
+      --by: 7vw;
+    }
+    .pair .feature-drop {
+      --by: -5vw;
+    }
+
+    /* SwiftDrop: files cross the room */
+    .beads {
+      position: relative;
+      display: block;
+      height: clamp(30px, 6vw, 88px);
+      margin-bottom: clamp(48px, 6vw, 96px);
+      overflow: clip;
+      view-timeline: --beads;
+    }
+    .beads::before {
+      content: "";
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, #ff5a36, var(--line) 85%);
+    }
+    .beads i {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      box-shadow: inset -0.5vw -0.7vw 1.6vw rgb(0 0 0 / 0.35), inset 0.4vw 0.5vw 1vw rgb(255 255 255 / 0.45);
+      animation: cross linear both;
+      animation-timeline: --beads;
+      animation-range: cover calc(34% - var(--i) * 5%) cover calc(114% - var(--i) * 5%);
+    }
+
+    /* recognition: the number fills the room, then takes its place */
+    .honors {
+      overflow: clip;
+    }
+    .honor-1 {
+      position: relative;
+      z-index: 1;
+      transform-origin: 0 0;
+      animation: foil linear both, take-place cubic-bezier(0.5, 0, 0.3, 1) both;
+      animation-timeline: view(), view();
+      animation-range: normal, cover 14% cover 58%;
+    }
+
+    .honor-text > :not(.honor-1) {
+      animation: line-arrives linear both;
+      animation-timeline: view();
+      animation-range: cover 16% cover 34%;
+    }
+
+    /* method: the seal turns like a dial until it lands on the name */
+    .maker {
+      view-timeline: --dial;
+    }
+    .maker-art .seal g {
+      transform-origin: 128px 128px;
+      animation: dial cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: --dial;
+      animation-range: entry 0% cover 52%;
+    }
+
+    /* side builds slide in from the edge they scroll to */
+    .lab {
+      overflow-x: clip;
+      view-timeline: --lab;
+    }
+    .strip {
+      animation: slide-in cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: --lab;
+      animation-range: cover 22% cover 62%;
+    }
+
+    /* and each one stands up as it is dealt, and leans away as it leaves */
+    .strip li {
+      transform-origin: 50% 100%;
+      animation: deal linear both;
+      animation-timeline: view(inline);
+    }
+
+    /* cards come up from further away, never faded */
+    .glance .card,
+    .more .card,
+    .honor-rest li {
+      animation: come-forward cubic-bezier(0.2, 0.6, 0.2, 1) backwards; /* no forward fill: it would outrank the press */
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    :is(.glance, .more) .card:nth-child(even),
+    .honor-rest li:nth-child(even) {
+      animation-range: entry 12% cover 42%;
+    }
+
+    /* the clock is wound to the present as it comes into view */
+    .sky g {
+      animation: wind cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+
+    /* what was shipped rises out of its own line, and its point lands */
+    .ship h3 {
+      animation: rise cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 24%;
+    }
+    .ship-point {
+      animation: land linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 30%;
+    }
+
+    .t-rise {
+      view-timeline: --rise;
+    }
+    .t-rise .w {
+      animation: rise cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: --rise;
+      animation-range: entry calc(20% + var(--i) * 18%) cover calc(20% + var(--i) * 4%);
+    }
+
+    /* the principle is read out: each word lights as the page reaches it */
+    .t-read {
+      view-timeline: --read;
+    }
+    .t-read .w {
+      animation: read-in linear both;
+      animation-timeline: --read;
+      animation-range: cover calc(12% + var(--i) * 3.4%) cover calc(20% + var(--i) * 3.4%);
+    }
+
+    /* about: the red point is the sun, and opens into the horizon */
+    .horizon {
+      /* where the sun sits on screen: object-position keeps this same point of the photograph here */
+      --sun-x: 56.7%;
+      --sun-y: 53.6%;
+      height: 260svh;
+      view-timeline: --sun;
+    }
+    .scope {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+      background: none;
+      animation: sunrise cubic-bezier(0.6, 0, 0.8, 0.5) both;
+      animation-timeline: --sun;
+      animation-range: entry 70% contain 62%;
+    }
+    .scope img {
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: 56.7% 53.6%;
+      animation: none;
+    }
+    .scope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      pointer-events: none;
+      animation: point-fades linear both;
+      animation-timeline: --sun;
+      animation-range: contain 0% contain 30%;
+    }
+    .scope figcaption {
+      position: absolute;
+      top: calc(var(--header) + 4svh);
+      right: 0;
+      max-width: 19ch;
+      margin: 0;
+      padding: 0 var(--gutter);
+      color: #1c0e05;
+      font-size: clamp(1.625rem, 3.5vw, 3.5rem);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.045em;
+      text-align: left;
+    }
+    .scope .w {
+      animation: line-arrives linear both;
+      animation-timeline: --sun;
+      animation-range: contain calc(54% + var(--i) * 1.3%) contain calc(64% + var(--i) * 1.3%);
+    }
+    @media (max-width: 860px) {
+      /* a phone sees a slice of the picture: far enough left to keep Ved in it */
+      .horizon {
+        --sun-x: calc(47vw + 17.3svh);
+      }
+      .scope img {
+        object-position: 47% 53.6%;
+      }
+      .scope figcaption {
+        top: calc(var(--header) + 2svh);
+        max-width: none;
+        font-size: 1.4375rem;
+      }
+    }
+    .story-text p {
+      animation: read-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 38%;
+    }
+    .about-top img {
+      animation: var(--opening, none 0s), settle-back linear both reverse;
+      animation-timeline: auto, view();
+      animation-range: normal, exit 0% exit 100%;
+    }
+    @media (min-width: 861px) {
+      .story-pics {
+        position: sticky;
+        top: calc(var(--header) + 5svh);
+        display: block;
+        height: min(82svh, 46vw);
+      }
+      .about-story {
+        view-timeline: --story;
+      }
+      .story-pics figure {
+        position: absolute;
+        inset: 0;
+        animation: sheet-back linear both;
+        animation-timeline: --story;
+        animation-range: contain 8% contain 96%;
+      }
+      /* the second photograph comes up as a sheet, and the first steps back for it */
+      .story-pics figure:nth-child(2) {
+        animation-name: sheet-up;
+      }
+      .story-pics img {
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    /* results come into focus as they are reached */
+    .outcome-v {
+      animation: focus-pull linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    /* the point in the header goes once round the ring as the page is read */
+    .hd-mark circle {
+      transform-origin: 128px 128px;
+      animation: orbit linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* the end: the red point grows until the page is inside it */
+    .footer {
+      animation: point-opens cubic-bezier(0.6, 0, 0.7, 0.4) both;
+      animation-timeline: view();
+      animation-range: entry 34% entry 100%;
+    }
+    /* on About the point has already become the sun */
+    main:has(.horizon) ~ .footer {
+      animation: none;
+    }
+  }
+}
+@keyframes capsule {
+  from {
+    clip-path: inset(0 16% round 50vw);
+  }
+  to {
+    clip-path: inset(0 0% round 0vw);
+  }
+}
+@keyframes lights-down {
+  from {
+    transform: scale(0.72);
+  }
+}
+@keyframes cut-in {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+@keyframes turn-in {
+  from {
+    rotate: -75deg;
+  }
+}
+@keyframes step-up {
+  from {
+    transform: translateY(101%);
+  }
+}
+/* five steps, each 20vw on and 3.6vw up, with a hop between them */
+@keyframes climb {
+  0% { translate: 7.5vw -3.6vw; }
+  12% { translate: 17.5vw -10.5vw; }
+  25% { translate: 27.5vw -7.2vw; }
+  37% { translate: 37.5vw -14.1vw; }
+  50% { translate: 47.5vw -10.8vw; }
+  62% { translate: 57.5vw -17.7vw; }
+  75% { translate: 67.5vw -14.4vw; }
+  87% { translate: 77.5vw -20vw; }
+  100% { translate: 87.5vw -18vw; }
+}
+@keyframes pass {
+  from {
+    transform: translateY(var(--by));
+  }
+  to {
+    transform: translateY(calc(-1 * var(--by)));
+  }
+}
+@keyframes cross {
+  from {
+    translate: -10vw;
+  }
+  to {
+    translate: 110vw;
+  }
+}
+@keyframes take-place {
+  from {
+    transform: scale(3.2);
+  }
+}
+@keyframes dial {
+  from {
+    transform: rotate(-220deg);
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(38vw);
+  }
+}
+@keyframes sunrise {
+  from {
+    clip-path: circle(14px at var(--sun-x) var(--sun-y));
+  }
+  to {
+    clip-path: circle(120vmax at var(--sun-x) var(--sun-y));
+  }
+}
+@keyframes point-fades {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes line-arrives {
+  from {
+    filter: blur(8px);
+    opacity: 0;
+  }
+}
+@keyframes deal {
+  0% {
+    transform: translateX(60px) rotate(5deg) scale(0.92);
+  }
+  22%,
+  80% {
+    transform: none;
+  }
+  100% {
+    transform: rotate(-3deg) scale(0.92);
+  }
+}
+@keyframes come-forward {
+  from {
+    translate: 0 110px;
+    scale: 0.88;
+  }
+}
+@keyframes wind {
+  from {
+    rotate: -300deg;
+  }
+}
+@keyframes land {
+  from {
+    transform: translateY(-64px) scale(0.3);
+  }
+}
+@keyframes read-in {
+  from {
+    opacity: 0.18;
+  }
+}
+@keyframes sheet-back {
+  to {
+    transform: scale(0.92) translateY(-3%);
+    filter: brightness(0.5);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(105svh);
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes point-opens {
+  from {
+    clip-path: circle(16px at 50% 30svh);
+  }
+  to {
+    clip-path: circle(220vmax at 50% 30svh);
+  }
+}
+
+/* ------------------------------------------------------------------ the glass edge */
+
+.edge {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  height: clamp(96px, 16svh, 150px);
+  pointer-events: none;
+}
+.edge i {
+  position: absolute;
+  inset: var(--from) 0 auto;
+  height: 37.5%; /* only as tall as it shows: the whole box is blurred, whatever the mask hides */
+  backdrop-filter: blur(var(--blur));
+  mask-image: linear-gradient(transparent, #000 33.3%, #000 66.7%, transparent);
+}
+/* it clears at the end of the page, so the last lines are never blurred */
+@supports (animation-timeline: scroll()) {
+  /* on the bands, not their parent: a fading parent cuts them off from the page behind */
+  .edge i {
+    animation: edge-clear linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(100% - 260px) calc(100% - 60px);
+  }
+}
+@keyframes edge-clear {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .footer {
+    padding-bottom: 150px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
+  .edge {
+    display: none;
+  }
+  .story-pics figcaption {
+    background: #141311;
+    backdrop-filter: none;
+  }
+}
+
 /* ------------------------------------------------------------------ transitions between pages */
 
 ::view-transition-group(site-header) {
@@ -2095,18 +3500,31 @@ dialog.lightbox .sheet-close {
 ::view-transition-new(site-header) {
   animation: none;
 }
+/* the page you leave steps back from where it stood; the next one comes up in front of it */
+::view-transition-group(.page) {
+  animation: none;
+}
 ::view-transition-old(.page) {
-  animation: vt-out 120ms var(--ease-exit) both;
+  translate: 0 calc(-1 * var(--left-at, 0px));
+  transform-origin: 50% calc(var(--left-at, 0px) + 50vh);
+  animation: vt-out 260ms var(--ease-ui) both;
 }
 ::view-transition-new(.page) {
-  animation: vt-in 320ms var(--ease-focus) 60ms both;
+  transform-origin: 50% 50vh;
+  animation: vt-in 720ms var(--spring-soft) 60ms both, vt-show 240ms var(--ease-ui) 60ms both;
 }
 @keyframes vt-out {
   to {
+    transform: scale(0.94);
     opacity: 0;
   }
 }
 @keyframes vt-in {
+  from {
+    transform: translateY(12vh);
+  }
+}
+@keyframes vt-show {
   from {
     opacity: 0;
   }
@@ -2114,13 +3532,32 @@ dialog.lightbox .sheet-close {
 /* the cover you pressed becomes the cover of the case study; the lens photo becomes the portrait */
 ::view-transition-group(.cover-morph),
 ::view-transition-group(.photo-morph) {
-  animation-duration: 480ms;
-  animation-timing-function: var(--ease-focus);
+  animation-duration: 720ms;
+  animation-timing-function: var(--spring-soft);
   z-index: 40;
 }
 ::view-transition-image-pair(.cover-morph),
 ::view-transition-image-pair(.photo-morph) {
-  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--r-card);
+}
+/* round in the lens, square on the page */
+::view-transition-group(.photo-morph) {
+  animation-duration: 1000ms;
+}
+::view-transition-image-pair(.photo-morph) {
+  border-radius: 0;
+  animation: unround 1000ms var(--spring-soft) both;
+}
+/* two crops of one face: swap quickly, let the shape do the travelling */
+::view-transition-old(.photo-morph),
+::view-transition-new(.photo-morph) {
+  animation-duration: 140ms;
+}
+@keyframes unround {
+  from {
+    border-radius: 50%;
+  }
 }
 ::view-transition-old(.cover-morph),
 ::view-transition-new(.cover-morph),

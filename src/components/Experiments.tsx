@@ -1,15 +1,11 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Experiment } from "@/lib/content";
+import { openFrom } from "@/lib/open-from";
 import { Seal } from "./Seal";
-import { ArrowLeft, ArrowRight, CloseIcon } from "./icons";
-
-/** One column width, varied heights: screens sit wide, photos at their own shape, repositories tall, with their seal. */
-function aspectOf(e: Experiment) {
-  if (e.repo) return "3 / 4";
-  return e.img ? `${e.img.w} / ${e.img.h}` : "4 / 3";
-}
+import { ArrowLeft, ArrowRight, CloseIcon, PlusIcon } from "./icons";
 
 /**
  * A horizontal strip the visitor moves: native swipe and trackpad scroll, the arrow keys, and
@@ -45,12 +41,9 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
 
   function open(e: Experiment, from: HTMLElement) {
     opener.current = from;
-    setActive(e);
+    flushSync(() => setActive(e)); // the sheet has to be its full size before it opens
+    openFrom(dialog.current!, from);
   }
-  useEffect(() => {
-    const d = dialog.current;
-    if (active && d && !d.open) d.showModal();
-  }, [active]);
   function close() {
     dialog.current?.close();
   }
@@ -72,8 +65,12 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
       <ul ref={strip} className="strip" aria-label="Experiments and smaller builds" tabIndex={0}>
         {items.map((e) => (
           <li key={e.id}>
-            <button type="button" className="exp" onClick={(ev) => open(e, ev.currentTarget)} aria-haspopup="dialog">
-              <span className="exp-media" style={{ aspectRatio: aspectOf(e) }}>
+            <button type="button" className="card exp" onClick={(ev) => open(e, ev.currentTarget)} aria-haspopup="dialog">
+              <span className="exp-cap">
+                <b>{e.title}</b>
+                <span>{e.context}</span>
+              </span>
+              <span className="exp-media">
                 {e.img ? (
                   <Image src={e.img.src} alt={e.img.alt} fill sizes="(max-width: 760px) 80vw, 34vw" />
                 ) : (
@@ -83,9 +80,8 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
                   </span>
                 )}
               </span>
-              <span className="exp-cap">
-                <b>{e.title}</b>
-                <span>{e.context}</span>
+              <span className="exp-plus" aria-hidden>
+                <PlusIcon />
               </span>
             </button>
           </li>
@@ -96,10 +92,7 @@ export function Experiments({ items, head }: { items: Experiment[]; head: React.
         ref={dialog}
         className="sheet"
         aria-labelledby="exp-title"
-        onClose={() => {
-          setActive(null);
-          opener.current?.focus();
-        }}
+        onClose={() => opener.current?.focus()}
         onClick={(ev) => {
           if (ev.target === ev.currentTarget) close();
         }}

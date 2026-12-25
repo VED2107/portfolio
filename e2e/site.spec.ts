@@ -153,6 +153,7 @@ test("the lens point can be dragged, and always settles on a photograph", async 
   await page.mouse.down();
   await page.mouse.move(lens.x + lens.width * 0.75, lens.y + lens.height * 0.95, { steps: 6 });
   await page.mouse.move(lens.x + lens.width * 0.45, lens.y + lens.height, { steps: 6 });
+  await page.waitForTimeout(150); // the hand stops before letting go, so nothing is thrown
   await page.mouse.up();
   await expect(page.getByRole("slider", { name: "Focus" })).toHaveAttribute("aria-valuenow", "2");
   await expect(page.locator(".lens-photos > span").nth(1)).toHaveCSS("opacity", "1");
@@ -210,7 +211,7 @@ test("every project shows its own logo, and every image on the page loads", asyn
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
-  await expect(page.locator("#index .logo")).toHaveCount(9);
+  await expect(page.locator("#work .logo")).toHaveCount(9);
   // Pictures inside closed dialogs load when the dialog opens, so only the rendered ones count.
   const waiting = () =>
     page.locator("main img").evaluateAll((els) => {
@@ -218,7 +219,101 @@ test("every project shows its own logo, and every image on the page loads", asyn
       left[0]?.scrollIntoView();
       return left.map((i) => i.currentSrc || i.src);
     });
-  await expect.poll(waiting).toEqual([]);
+  await expect.poll(waiting, { intervals: [150] }).toEqual([]);
   expect(failed).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test("the opening: scrolling passes through the lens into the work, and focus brings the intro back", async ({ page }) => {
+  await page.goto("/");
+  const wall = page.locator(".wall");
+  await expect(wall).toHaveCSS("opacity", "0");
+  await page.evaluate(() => scrollTo({ top: innerHeight * 1.1 + 200, behavior: "instant" }));
+  await expect(wall).toHaveCSS("opacity", "1");
+  await expect(page.locator(".intro-text")).toHaveCSS("opacity", "0");
+  await page.getByRole("slider", { name: "Focus" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".intro-text")).toHaveCSS("opacity", "1");
+});
+
+test("the opening stays closed under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".wall")).toBeHidden();
+  await page.evaluate(() => scrollTo({ top: 300, behavior: "instant" }));
+  await expect(page.locator(".intro-text")).toHaveCSS("opacity", "1");
+});
+
+test("the glass edge blurs the page, then clears at its end", async ({ page }) => {
+  await page.goto("/");
+  const band = page.locator(".edge i").last();
+  await expect(band).toHaveCSS("backdrop-filter", "blur(20px)");
+  await expect(band).toHaveCSS("opacity", "1");
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect(band).toHaveCSS("opacity", "0");
+});
+
+test("scrolling seeks NOVA's film", async ({ page }) => {
+  await page.goto("/");
+  const shown = () => page.locator("#work .reel > img").evaluateAll((els) => els.findLastIndex((e) => getComputedStyle(e).visibility === "visible"));
+  const to = (part: number) =>
+    page.evaluate((p) => {
+      const film = document.querySelector<HTMLElement>(".feature-screen")!;
+      scrollTo({ top: film.getBoundingClientRect().top + scrollY + (film.offsetHeight - innerHeight) * p, behavior: "instant" });
+    }, part);
+  await to(0.05);
+  await expect.poll(shown).toBe(0);
+  await to(0.95);
+  await expect.poll(shown).toBe(4);
+});
+
+test("about: the red point opens into the photograph, and the line on it can be read", async ({ page }) => {
+  await page.goto("/about");
+  const line = page.locator(".scope figcaption");
+  await page.evaluate(() => {
+    const h = document.querySelector<HTMLElement>(".horizon")!;
+    scrollTo({ top: h.getBoundingClientRect().top + scrollY + h.offsetHeight - innerHeight, behavior: "instant" });
+  });
+  await expect(line).toHaveCSS("opacity", "1");
+  await expect(line).toBeInViewport();
+});
+
+test("about: the mark tells the time in India, noon at the top", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-25T06:30:00Z"));
+  await page.goto("/about");
+  await expect(page.locator(".sky-time")).toHaveText("12:00");
+  await expect(page.locator(".sky")).toHaveAttribute("data-sky", "day");
+  await expect(page.locator(".sky g")).toHaveAttribute("style", /rotate\(-90deg\)/);
+});
+
+test("a side build can be opened, closed and opened again, and keeps its content while it closes", async ({ page }) => {
+  await page.goto("/");
+  const item = page.locator(".exp").filter({ hasText: "Mentor" });
+  for (let i = 0; i < 2; i++) {
+    await item.click();
+    const sheet = page.getByRole("dialog", { name: "Mentor" });
+    await expect(sheet).toHaveCSS("transform", "none");
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await expect(page.locator("dialog.sheet:not(.lightbox) .sheet-body")).toHaveCount(1);
+    await expect(sheet).toHaveCount(0);
+  }
+});
+
+test("reduced motion: headlines are whole at once and cards stay flat", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("h1 .w").last()).toHaveCSS("animation-name", "none");
+  await page.locator(".more-site").hover();
+  await expect(page.locator(".more-site")).toHaveCSS("transform", "none");
+});
+
+test("About opens through the ring, except when the lens photograph becomes the portrait", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.locator(".about-ring")).toHaveCSS("animation-name", "ring-passes");
+  await expect(page.locator(".about-ring")).toBeHidden(); // it leaves nothing over the photograph
+  await page.goto("/");
+  await page.getByRole("link", { name: "About me" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator(".about-ring")).toHaveCSS("display", "none");
+  await expect(page.locator(".about-top img")).toHaveCSS("clip-path", "none");
 });

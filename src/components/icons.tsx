@@ -58,3 +58,8 @@ export const Mark = ({ className, title }: P & { title?: string }) => (
     <circle fill="var(--accent)" cx="221" cy="128" r="12" />
   </svg>
 );
+export const PlusIcon = () => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden>
+    <path d="M10 4v12M4 10h12" />
+  </svg>
+);

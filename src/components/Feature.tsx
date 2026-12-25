@@ -14,20 +14,22 @@ export function Feature({ slug, layout, preload, hint, sizes }: { slug: string; 
   const s = storyOf(slug);
   return (
     <article className={`feature feature-${layout}`}>
-      <div className="feature-art">
-        <ViewTransition name={`cover-${slug}`} share="cover-morph" default="none">
-          {COVERS[slug]?.kind === "ring" || COVERS[slug]?.kind === "reel" ? (
-            // These covers answer the pointer, so they carry the link themselves; the heading is the keyboard's way in.
-            <Link href={`/work/${slug}`} className="cover-clip art-link" tabIndex={-1}>
-              <CoverArt slug={slug} preload={preload} sizes={sizes} />
-            </Link>
-          ) : (
-            <div className="cover-clip">
-              <CoverArt slug={slug} preload={preload} sizes={sizes} />
-            </div>
-          )}
-        </ViewTransition>
-        <Notes slug={slug} />
+      <div className="feature-hold">
+        <div className="feature-art">
+          <ViewTransition name={`cover-${slug}`} share="cover-morph" default="none">
+            {COVERS[slug]?.kind === "ring" || COVERS[slug]?.kind === "reel" ? (
+              // These covers answer the pointer, so they carry the link themselves; the heading is the keyboard's way in.
+              <Link href={`/work/${slug}`} className="cover-clip art-link" tabIndex={-1}>
+                <CoverArt slug={slug} preload={preload} sizes={sizes} />
+              </Link>
+            ) : (
+              <div className="cover-clip">
+                <CoverArt slug={slug} preload={preload} sizes={sizes} />
+              </div>
+            )}
+          </ViewTransition>
+          <Notes slug={slug} />
+        </div>
       </div>
       <div className="caption">
         <h3 className="caption-title">

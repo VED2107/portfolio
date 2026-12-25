@@ -15,8 +15,8 @@ export default function NotFound() {
         <Link href="/" className="arrow-link">
           <span className="label">Go to the homepage</span> <span className="ar">→</span>
         </Link>
-        <Link href="/#index" className="arrow-link">
-          <span className="label">See every case study</span> <span className="ar">→</span>
+        <Link href="/about#shipped" className="arrow-link">
+          <span className="label">See everything shipped</span> <span className="ar">→</span>
         </Link>
       </div>
     </main>

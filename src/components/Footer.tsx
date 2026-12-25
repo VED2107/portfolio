@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { CONFIRMED, NOW, SITE, STATUS, formatDate } from "@/lib/content";
-import { Clock } from "./Clock";
 import { CopyEmail, MAILTO, STUDIO_MAILTO } from "./CopyEmail";
 import { FooterSeals } from "./FooterSeals";
 
@@ -99,9 +98,12 @@ export function Footer() {
         <div className="footer-base">
           <span>© 2026 Ved S. Chauhan</span>
           <span>
-            <Clock /> in {SITE.location}
+            {SITE.location}
           </span>
           <span>No trackers. No cookies.</span>
+        </div>
+        <div className="wordmark" aria-hidden>
+          <p>Ved Chauhan</p>
         </div>
       </div>
     </footer>

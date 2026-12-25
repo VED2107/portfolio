@@ -6,6 +6,7 @@ import { ViewTransition } from "react";
 import { AtlasRing } from "@/components/AtlasRing";
 import { COVERS, CoverArt } from "@/components/Cover";
 import { ProjectLogo } from "@/components/ProjectLogo";
+import { Words } from "@/components/Words";
 import { Toc, TocMobile, type TocItem } from "@/components/Toc";
 import { Zoom } from "@/components/Zoom";
 import { FILINGS, SITE, getFiling, linksOf, nextAfter, plain, slugify, storyOf } from "@/lib/content";
@@ -127,58 +128,62 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
   return (
     <main id="main">
       <article>
-        {/* ------------------------------------------------------------ opening */}
-        <header className="wrap case-open">
-          <div className="inset">
-            <div className="case-title">
-              <p className="ident">
-                <span>{f.title}</span>
-                <span>{s.category}</span>
-              </p>
-              <ProjectLogo slug={slug} size={360} />
-              <h1 className="t-display">{s.headline}</h1>
-              <p className="t-lead case-abstract">{f.abstract}</p>
+        <div className="room case-room" data-room={slug}>
+          {/* ------------------------------------------------------------ opening */}
+          <header className="wrap case-open">
+            <div className="inset">
+              <div className="case-title">
+                <p className="ident">
+                  <span>{f.title}</span>
+                  <span>{s.category}</span>
+                </p>
+                <ProjectLogo slug={slug} size={360} />
+                <h1 className="t-display">
+                  <Words>{s.headline}</Words>
+                </h1>
+                <p className="t-lead case-abstract">{f.abstract}</p>
+              </div>
+              <dl className="facts">
+                <div>
+                  <dt className="t-meta">Role</dt>
+                  <dd>{f.role}</dd>
+                </div>
+                <div>
+                  <dt className="t-meta">People</dt>
+                  {s.team.map((t) => (
+                    <dd key={t}>{t}</dd>
+                  ))}
+                </div>
+                <div>
+                  <dt className="t-meta">When</dt>
+                  <dd>{s.period}</dd>
+                  <dd className="t-small">{f.status}</dd>
+                </div>
+                <div>
+                  <dt className="t-meta">Built with</dt>
+                  <dd>{f.stack.join(", ")}</dd>
+                </div>
+              </dl>
+              {(live.length > 0 || source.length > 0) && (
+                <div className="intro-actions">
+                  {[...live, ...source].map((l) => (
+                    <a key={l.href} href={l.href} className="arrow-link" rel="noopener">
+                      <span className="label">{l.label}</span> <span className="ar up">↗</span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
-            <dl className="facts">
-              <div>
-                <dt className="t-meta">Role</dt>
-                <dd>{f.role}</dd>
-              </div>
-              <div>
-                <dt className="t-meta">People</dt>
-                {s.team.map((t) => (
-                  <dd key={t}>{t}</dd>
-                ))}
-              </div>
-              <div>
-                <dt className="t-meta">When</dt>
-                <dd>{s.period}</dd>
-                <dd className="t-small">{f.status}</dd>
-              </div>
-              <div>
-                <dt className="t-meta">Built with</dt>
-                <dd>{f.stack.join(", ")}</dd>
-              </div>
-            </dl>
-            {(live.length > 0 || source.length > 0) && (
-              <div className="intro-actions">
-                {[...live, ...source].map((l) => (
-                  <a key={l.href} href={l.href} className="arrow-link" rel="noopener">
-                    <span className="label">{l.label}</span> <span className="ar up">↗</span>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        </header>
+          </header>
 
-        {/* ------------------------------------------------------------ lead image */}
-        <div className="wrap case-hero">
-          <ViewTransition name={`cover-${slug}`} share="cover-morph" default="none">
-            <div className="cover-clip">
-              {art ? <CoverArt slug={slug} wide preload /> : f.plate && <Image src={f.plate.src} alt={f.plate.alt} width={f.plate.w} height={f.plate.h} preload sizes="(max-width: 1440px) 100vw, 1376px" quality={90} />}
-            </div>
-          </ViewTransition>
+          {/* ------------------------------------------------------------ lead image */}
+          <div className="wrap case-hero">
+            <ViewTransition name={`cover-${slug}`} share="cover-morph" default="none">
+              <div className="cover-clip">
+                {art ? <CoverArt slug={slug} wide preload /> : f.plate && <Image src={f.plate.src} alt={f.plate.alt} width={f.plate.w} height={f.plate.h} preload sizes="(max-width: 1440px) 100vw, 1376px" quality={90} />}
+              </div>
+            </ViewTransition>
+          </div>
         </div>
 
         {/* ------------------------------------------------------------ body */}
@@ -292,21 +297,23 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
         </div>
 
         {/* ------------------------------------------------------------ next */}
-        <nav className="wrap case-next" aria-label="Next project">
-          <Link href={`/work/${next.slug}`} className="next-link">
-            <span className="next-text">
-              <span className="t-meta">Next project</span>
-              <span className="t-display">
-                {next.title}{" "}
-                <span className="ar" aria-hidden>
-                  →
+        <div className="room" data-room={next.slug}>
+          <nav className="wrap case-next" aria-label="Next project">
+            <Link href={`/work/${next.slug}`} className="next-link">
+              <span className="next-text">
+                <span className="t-meta">Next project</span>
+                <span className="t-display">
+                  {next.title}{" "}
+                  <span className="ar" aria-hidden>
+                    →
+                  </span>
                 </span>
+                <span className="t-lead">{ns.headline}.</span>
               </span>
-              <span className="t-lead">{ns.headline}.</span>
-            </span>
-            <ProjectLogo slug={next.slug} size={280} />
-          </Link>
-        </nav>
+              <ProjectLogo slug={next.slug} size={280} />
+            </Link>
+          </nav>
+        </div>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </main>

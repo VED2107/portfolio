@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import widths from "./src/lib/image-widths.json";
 
 // Security + performance response headers applied to every route.
 // Verified against node_modules/next/dist/docs — headers() is the Next 16 async config API.
@@ -17,6 +18,10 @@ const nextConfig: NextConfig = {
   },
   images: {
     qualities: [75, 90],
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    deviceSizes: widths.device,
+    imageSizes: widths.image,
   },
   // Route navigations run as React transitions, so <ViewTransition> can soften page changes.
   // Browsers without the API just navigate.
@@ -38,6 +43,10 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/i/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];
   },

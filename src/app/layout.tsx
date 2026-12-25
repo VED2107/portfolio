@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { ViewTransition } from "react";
 import "./globals.css";
 import { ButtonWave } from "@/components/ButtonWave";
+import { CardLight } from "@/components/CardLight";
+import { EdgeGlass } from "@/components/EdgeGlass";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SITE } from "@/lib/site";
@@ -71,7 +73,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Footer />
           </div>
         </ViewTransition>
+        <EdgeGlass />
         <ButtonWave />
+        <CardLight />
       </body>
     </html>
   );

@@ -29,7 +29,7 @@ export function AtlasRing() {
     <svg viewBox="0 0 800 800" className="atlas-ring" data-on={on !== null || undefined} role="img" aria-label={`The import graph of this website, drawn by Atlas: ${N} files and packages, ${graph.edges.length} imports, health ${graph.health} out of 100.`} onPointerLeave={() => setOn(null)}>
       <g className="ring-edges">
         {EDGES.map((d, i) => (
-          <path key={i} d={d} className={on !== null && touches(graph.edges[i]) ? "hit" : undefined} />
+          <path key={i} d={d} pathLength={1} className={on !== null && touches(graph.edges[i]) ? "hit" : undefined} />
         ))}
       </g>
       {graph.nodes.map((n, i) => {

@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useRef } from "react";
+import { openFrom } from "@/lib/open-from";
 import type { Callout, Img } from "@/lib/work";
 import { CloseIcon } from "./icons";
 
@@ -14,7 +15,7 @@ export function Zoom({ img, caption, callouts }: { img: Img; caption?: string; c
   const close = () => dlg.current?.close();
   return (
     <figure className="wide-figure">
-      <button ref={btn} type="button" className="zoom" onClick={() => dlg.current?.showModal()} aria-label={`Enlarge: ${img.alt}`}>
+      <button ref={btn} type="button" className="zoom" onClick={(e) => openFrom(dlg.current!, e.currentTarget)} aria-label={`Enlarge: ${img.alt}`}>
         <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 1100px) 100vw, 1100px" quality={90} />
         {callouts?.map((c, i) => (
           <span key={c.n} className="pin" style={{ left: `${c.x}%`, top: `${c.y}%` }} aria-hidden>
