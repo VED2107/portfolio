@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition, useEffect, useRef, useState } from "react";
 import { LENS } from "@/lib/content";
+import { useSettled } from "@/lib/settled";
 
 const N = LENS.length;
 const STEP = 360 / N;
@@ -24,6 +25,7 @@ export function Lens() {
   const grip = useRef(0); // degrees between the pointer and the point when it was grabbed
   const trail = useRef<{ a: number; t: number }[]>([]);
   const [index, setIndex] = useState(0);
+  const settled = useSettled();
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
@@ -147,7 +149,7 @@ export function Lens() {
                   }}
                   style={{ opacity: i ? 0 : 1 }}
                 >
-                  <Image src={p.src} alt={i === index ? p.alt : ""} fill sizes="(max-width: 860px) 76vw, 440px" preload={i === 0} fetchPriority={i ? "low" : "high"} />
+                  {(i === 0 || settled) && <Image src={p.src} alt={i === index ? p.alt : ""} fill sizes="(max-width: 860px) 76vw, 440px" preload={i === 0} loading={i ? "eager" : undefined} fetchPriority={i ? "low" : "high"} />}
                 </span>
               ))}
             </span>

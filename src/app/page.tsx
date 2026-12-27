@@ -66,7 +66,7 @@ export default function Home() {
         </h2>
         <div className="room" data-room="amr-drug-repurposing">
           <div className="wrap">
-            <Feature slug="amr-drug-repurposing" layout="full" preload />
+            <Feature slug="amr-drug-repurposing" layout="full" />
           </div>
         </div>
         <Feature slug="nova" layout="screen" hint="Scroll, or move across the film, to seek" sizes="100vw" />

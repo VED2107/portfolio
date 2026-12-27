@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
+import { useSettled } from "@/lib/settled";
 
 /** Real captures of the products, already used in the case studies. Five rows of four. */
 const WALL = [
@@ -19,6 +20,7 @@ const WALL = [
  */
 export function Opening({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  const settled = useSettled();
 
   useEffect(() => {
     const el = root.current!;
@@ -53,7 +55,7 @@ export function Opening({ children }: { children: React.ReactNode }) {
               <div key={i} className="wall-row" style={{ "--way": i % 2 ? -1 : 1 } as React.CSSProperties}>
                 {row.map((name) => (
                   <span key={name}>
-                    <Image src={`/work/${name}.webp`} alt="" fill sizes="(max-width: 760px) 100vw, 34vw" loading="eager" fetchPriority="low" />
+                    {settled && <Image src={`/work/${name}.webp`} alt="" fill sizes="(max-width: 760px) 100vw, 34vw" loading="eager" fetchPriority="low" />}
                   </span>
                 ))}
               </div>
