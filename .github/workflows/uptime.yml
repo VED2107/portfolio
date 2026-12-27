@@ -1,0 +1,19 @@
+name: Uptime
+# GitHub emails the repository owner when a run fails.
+# GitHub turns schedules off after 60 days without a commit here; "Enable workflow" turns it on again.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: uptime
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - run: node scripts/uptime.mjs
