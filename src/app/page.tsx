@@ -64,6 +64,11 @@ export default function Home() {
         <h2 id="work-title" className="sr-only">
           Selected work
         </h2>
+        <div className="room" data-room={NEWEST}>
+          <div className="wrap">
+            <Feature slug={NEWEST} layout="full" />
+          </div>
+        </div>
         <div className="room" data-room="amr-drug-repurposing">
           <div className="wrap">
             <Feature slug="amr-drug-repurposing" layout="full" />
@@ -97,11 +102,6 @@ export default function Home() {
           <div className="wrap pair">
             <Feature slug={PAIRED[0]} layout="tall" sizes={HALF} />
             <Feature slug={PAIRED[1]} layout="drop" sizes={HALF} />
-          </div>
-        </div>
-        <div className="room" data-room={NEWEST}>
-          <div className="wrap">
-            <Feature slug={NEWEST} layout="full" />
           </div>
         </div>
         <div className="room" data-room={CLOSING}>

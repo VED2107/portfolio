@@ -167,11 +167,11 @@ export function storyOf(slug: string): Story {
 export const SELECTED = ["amr-drug-repurposing", "nova", "snowbros-atlas", "stc-academy"] as const;
 /** The pair that gives the page its one change of rhythm, then one more told at full width. */
 export const PAIRED = ["vinnys-atelier", "accounic"] as const;
-/** The newest release, told between the pair and the closing project. */
+/** The newest release, told first. */
 export const NEWEST = "skill-deck";
 export const CLOSING = "swiftdrop";
 /** Case-study reading order, which also decides "next project". */
-export const READING_ORDER = [...SELECTED, ...PAIRED, NEWEST, CLOSING, "vinnys-vogue", "ved-exe"];
+export const READING_ORDER = [NEWEST, ...SELECTED, ...PAIRED, CLOSING, "vinnys-vogue", "ved-exe"];
 
 export function nextAfter(slug: string) {
   const i = READING_ORDER.indexOf(slug);

@@ -2,12 +2,13 @@ import { expect, test } from "@playwright/test";
 
 const SELECTED = ["amr-drug-repurposing", "nova", "snowbros-atlas", "stc-academy"];
 
-test("homepage: one h1, the four selected projects in order, the pair, contact", async ({ page }) => {
+test("homepage: one h1, the newest and the four selected projects in order, the pair, contact", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Hey, I'm Ved.");
   const hrefs = await page.locator("#work .feature-link").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-  expect(hrefs.slice(0, 4)).toEqual(SELECTED.map((s) => `/work/${s}`));
+  expect(hrefs[0]).toBe("/work/skill-deck");
+  expect(hrefs.slice(1, 5)).toEqual(SELECTED.map((s) => `/work/${s}`));
   expect(hrefs).toContain("/work/vinnys-atelier");
   expect(hrefs).toContain("/work/accounic");
   await expect(page.getByRole("link", { name: /Résumé/ }).first()).toHaveAttribute("href", "/Ved_Chauhan_RESUME.pdf");
