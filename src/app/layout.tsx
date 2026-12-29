@@ -56,8 +56,8 @@ export const viewport: Viewport = {
 // Runs before first paint, so a chosen theme and the notes switch never flash.
 const boot = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")d.setAttribute("data-theme",t);if(localStorage.getItem("notes")==="on")d.setAttribute("data-notes","on")}catch(e){}var dark=d.getAttribute("data-theme")==="dark"||(!d.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m&&dark)m.setAttribute("content","#0a0a0a")})()`;
 
-// If the image host fails, the picture loads from this domain instead.
-const imageFallback = `addEventListener("error",function(e){var i=e.target,h="https://snowbros-img.pages.dev/ved.snowbros.me";if(i.tagName!=="IMG"||(i.currentSrc||i.src).indexOf(h))return;[...((i.closest("picture")||i).children),i].forEach(function(n){["srcset","src"].forEach(function(a){var v=n.getAttribute(a);if(v)n.setAttribute(a,v.replaceAll(h,""))})})},true)`;
+// If the image host fails, the picture loads from this domain instead. Pictures further down load right after the page does.
+const imageFallback = `addEventListener("error",function(e){var i=e.target,h="https://snowbros-img.pages.dev/ved.snowbros.me";if(i.tagName!=="IMG"||(i.currentSrc||i.src).indexOf(h))return;[...((i.closest("picture")||i).children),i].forEach(function(n){["srcset","src"].forEach(function(a){var v=n.getAttribute(a);if(v)n.setAttribute(a,v.replaceAll(h,""))})})},true);addEventListener("load",function(){document.querySelectorAll("img[loading=lazy]").forEach(function(i){i.loading="eager"})})`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
