@@ -4,16 +4,17 @@ import { ViewTransition } from "react";
 import "./globals.css";
 import { ButtonWave } from "@/components/ButtonWave";
 import { CardLight } from "@/components/CardLight";
-import { EdgeGlass } from "@/components/EdgeGlass";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SITE } from "@/lib/site";
 
 // Font files are committed: next/font/google fetches from Google during the build, and a bad response there failed a deploy.
-// One neutral sans for everything you read; a mono for small labels.
+// One neutral sans for reading; a mono for small labels.
 const sans = localFont({ src: "./fonts/Geist.woff2", variable: "--font-geist", display: "swap", weight: "400 600" });
 const mono = localFont({ src: "./fonts/GeistMono.woff2", variable: "--font-geist-mono", display: "swap", weight: "400 500" });
-// One italic serif, for a single word per display line and the initial inside a seal.
+// Everything large. Its width axis lets each name fill the same wall at the same height (RoomName.tsx).
+const display = localFont({ src: "./fonts/Archivo.woff2", variable: "--font-archivo", display: "swap", weight: "100 900", declarations: [{ prop: "font-stretch", value: "62% 125%" }] });
+// One italic serif, for the initial inside a seal.
 const serif = localFont({ src: "./fonts/InstrumentSerif-Italic.woff2", variable: "--font-serif-face", display: "swap", weight: "400", style: "italic", adjustFontFallback: "Times New Roman" });
 
 const description =
@@ -61,7 +62,7 @@ const imageFallback = `addEventListener("error",function(e){var i=e.target,h="ht
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${sans.variable} ${display.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script dangerouslySetInnerHTML={{ __html: imageFallback }} />
@@ -77,7 +78,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Footer />
           </div>
         </ViewTransition>
-        <EdgeGlass />
         <ButtonWave />
         <CardLight />
       </body>

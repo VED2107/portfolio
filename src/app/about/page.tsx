@@ -17,7 +17,7 @@ export default function About() {
     <main id="main">
       <section className="about-top" aria-labelledby="about-h">
         <h1 id="about-h" className="t-display">
-          <Words end={<><em className="serif">round</em>.</>}>Based in Patan, Gujarat. Studying computer engineering at Ganpat University. Running SNOWBROS on the side, and sometimes the other way</Words>
+          <Words end={<><em>round</em>.</>}>Based in Patan, Gujarat. Studying computer engineering at Ganpat University. Running SNOWBROS on the side, and sometimes the other way</Words>
         </h1>
         <figure>
           <ViewTransition name="ved-photo" share="photo-morph" default="none">
@@ -38,7 +38,7 @@ export default function About() {
       </div>
 
       <section className="wrap about-story" aria-labelledby="story-h">
-        <h2 id="story-h" className="t-display t-rise">
+        <h2 id="story-h" className="t-display t-big t-rise">
           <Words>The story so far</Words>
         </h2>
         <div className="story-pics">
@@ -103,7 +103,7 @@ export default function About() {
       </section>
 
       <section id="shipped" className="wrap about-ship" aria-labelledby="ship-h">
-        <h2 id="ship-h" className="t-display t-rise">
+        <h2 id="ship-h" className="t-display t-big t-rise">
           <Words>Shipped, in order</Words>
         </h2>
         <ol className="ship">
@@ -111,6 +111,7 @@ export default function About() {
             const plate = d.slug && getFiling(d.slug)?.plate;
             return (
               <li key={d.title + d.when} className="index-row">
+                <span className="room ship-flood" data-room={d.slug} aria-hidden />
                 <span className="room ship-point" data-room={d.slug} aria-hidden />
                 <h3>
                   {d.slug ? (

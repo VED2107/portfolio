@@ -6,6 +6,7 @@ import { Honors } from "@/components/Honors";
 import { Lens } from "@/components/Lens";
 import { Opening } from "@/components/Opening";
 import { ProjectLogo } from "@/components/ProjectLogo";
+import { RoomName } from "@/components/RoomName";
 import { SealMaker } from "@/components/SealMaker";
 import { Words } from "@/components/Words";
 import { CLOSING, NEWEST, EXPERIMENTS, PAIRED, PRINCIPLES, SITE, getFiling, storyOf } from "@/lib/content";
@@ -30,23 +31,23 @@ export default function Home() {
       {/* ---------------------------------------------------------------- intro */}
       <Opening>
         <section className="wrap intro" aria-labelledby="hello">
-          <div className="intro-text">
-            <h1 id="hello" className="t-intro">
-              <span className="soft">
+          <h1 id="hello">
+            <span className="room-name">
+              <span style={{ fontStretch: "96%", "--ems": 5.4 } as React.CSSProperties}>
                 <Words>Hey, I&apos;m Ved.</Words>
-              </span>{" "}
-              <Words from={3} end={<><em className="serif">matter</em>.</>}>I build software for real people, real work, and the details that</Words>
-            </h1>
-            <p className="t-lead intro-sub">Computer engineering student and founder of SNOWBROS, in Patan, Gujarat. Ranked{" "}
+              </span>
+            </span>
+          </h1>
+          <div className="intro-text">
+            <p className="intro-line">I build software for real people, real work, and the details that matter.</p>
+            <p className="t-lead intro-sub">
+              Computer engineering student and founder of SNOWBROS, in Patan, Gujarat. Ranked{" "}
               <a href="#recognition" className="link">
                 first at Research Conclave 2026
               </a>
-              . Off the clock it&apos;s cameras, films and games.
+              .
             </p>
             <div className="intro-actions">
-              <a href="#work" className="arrow-link">
-                <span className="label">Selected work</span> <span className="ar down">↓</span>
-              </a>
               <Link href="/about" className="arrow-link">
                 <span className="label">About me</span> <span className="ar">→</span>
               </Link>
@@ -66,35 +67,35 @@ export default function Home() {
         </h2>
         <div className="room" data-room={NEWEST}>
           <div className="wrap">
+            <RoomName slug={NEWEST} aria-hidden />
             <Feature slug={NEWEST} layout="full" />
           </div>
         </div>
         <div className="room" data-room="amr-drug-repurposing">
           <div className="wrap">
+            <RoomName slug="amr-drug-repurposing" aria-hidden />
             <Feature slug="amr-drug-repurposing" layout="full" />
+          </div>
+        </div>
+        <div className="room nova-name" data-room="nova">
+          <div className="wrap">
+            <RoomName slug="nova" aria-hidden />
           </div>
         </div>
         <Feature slug="nova" layout="screen" hint="Scroll, or move across the film, to seek" sizes="100vw" />
         <div className="room" data-room="snowbros-atlas">
           <div className="wrap">
+            <RoomName slug="snowbros-atlas" aria-hidden />
             <Feature slug="snowbros-atlas" layout="side" hint={
                 <>
                   This website, as Atlas sees it: {graph.nodes.length} files and packages, {graph.edges.length} imports, health {graph.health}/100. <span className="fine-only">Point at a name.</span>
                 </>
               } />
           </div>
-          {/* STC's own steps, and the ball that climbs them */}
-          <div className="stairs" aria-hidden>
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <b />
-          </div>
         </div>
         <div className="room" data-room="stc-academy">
           <div className="wrap">
+            <RoomName slug="stc-academy" aria-hidden />
             <Feature slug="stc-academy" layout="full" />
           </div>
         </div>
@@ -105,13 +106,8 @@ export default function Home() {
           </div>
         </div>
         <div className="room" data-room={CLOSING}>
-          {/* files crossing the room, in the colours SwiftDrop gives them */}
-          <div className="beads" aria-hidden>
-            {["#f2b35e", "#8fd3a8", "#f2a0c8", "#f08a4b", "#6aa5dc", "#f2b35e", "#8fd3a8"].map((c, i) => (
-              <i key={i} style={{ background: c, "--i": i } as React.CSSProperties} />
-            ))}
-          </div>
           <div className="wrap">
+            <RoomName slug={CLOSING} aria-hidden />
             <Feature slug={CLOSING} layout="full" />
           </div>
         </div>
@@ -142,7 +138,7 @@ export default function Home() {
       {/* ---------------------------------------------------------------- method */}
       <section id="method" className="method" aria-labelledby="method-title">
         <div className="wrap">
-          <h2 id="method-title" className="t-display t-read">
+          <h2 id="method-title" className="t-display t-big t-read">
             <Words>Same input in, same result out.</Words>{" "}
             <span className="soft">
               <Words from={6}>Accuracy over quantity.</Words>
@@ -168,7 +164,7 @@ export default function Home() {
         <Experiments
           items={EXPERIMENTS}
           head={
-            <h2 id="lab-title" className="t-h2">
+            <h2 id="lab-title" className="t-display">
               Side builds, a studio site, a microcontroller, et cetera.
             </h2>
           }

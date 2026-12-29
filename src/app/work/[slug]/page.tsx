@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { AtlasRing } from "@/components/AtlasRing";
 import { COVERS, CoverArt } from "@/components/Cover";
+import { Dial } from "@/components/Dial";
 import { ProjectLogo } from "@/components/ProjectLogo";
+import { RoomName } from "@/components/RoomName";
 import { Words } from "@/components/Words";
 import { Toc, TocMobile, type TocItem } from "@/components/Toc";
 import { Zoom } from "@/components/Zoom";
@@ -112,7 +114,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
     ...(figures.length ? [{ id: "evidence", label: "The product" }] : []),
     { id: "decisions", label: "Decisions" },
     { id: "outcomes", label: "Outcomes" },
-    { id: "limits", label: "Limits and open questions" },
+    { id: "limits", label: "Limits" },
   ];
 
   const jsonLd = {
@@ -131,12 +133,12 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
         <div className="room case-room" data-room={slug}>
           {/* ------------------------------------------------------------ opening */}
           <header className="wrap case-open">
-            <div className="inset">
+            <div>
+              <p className="case-name">
+                <RoomName slug={slug} />
+              </p>
               <div className="case-title">
-                <p className="ident">
-                  <span>{f.title}</span>
-                  <span>{s.category}</span>
-                </p>
+                <p className="ident">{s.category}</p>
                 <ProjectLogo slug={slug} size={360} />
                 <h1 className="t-display">
                   <Words>{s.headline}</Words>
@@ -187,110 +189,108 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
         </div>
 
         {/* ------------------------------------------------------------ body */}
-        <div className="wrap case-layout">
+        <div className="case-body">
+          <Toc items={toc} />
           <div className="case-main">
-            <Toc items={toc} />
-            <div className="inset">
+            <div className="wrap">
               <TocMobile items={toc} />
-              <section id="problem" className="chapter" aria-labelledby="problem-h">
+              <section id="problem" className="chapter case-problem" aria-labelledby="problem-h">
                 <h2 id="problem-h" className="t-h2">
                   The problem
                 </h2>
-                <div className="t-body prose">
-                  <p>{f.background}</p>
-                  <p>{f.short}</p>
-                </div>
+                <p className="t-display t-read">
+                  <Words>{f.short}</Words>
+                </p>
+                <p className="t-lead">{f.background}</p>
               </section>
-            </div>
 
-            {figures.length > 0 && (
-              <section id="evidence" className="chapter" aria-labelledby="evidence-h">
-                <div className="inset">
+              {figures.length > 0 && (
+                <section id="evidence" className="chapter" aria-labelledby="evidence-h">
                   <h2 id="evidence-h" className="t-h2">
                     The product
                   </h2>
-                  <p className="t-body">
-                    Real captures and the code that matters, captioned. Screens open full size.
-                  </p>
-                </div>
-                {figures.map((fig, i) => (
-                  <FigureBlock key={i} fig={fig} />
-                ))}
-              </section>
-            )}
-
-            <div className="inset">
-              <section id="decisions" className="chapter" aria-labelledby="decisions-h">
-                <h2 id="decisions-h" className="t-h2">
-                  Decisions
-                </h2>
-                <p className="t-body">
-                  The choices that shaped it, and what each one costs.
-                </p>
-                {f.decisions.map((d, i) => (
-                  <div key={d.title} id={slugify(d.title)} className="decision">
-                    <span className="decision-no">{String(i + 1).padStart(2, "0")}</span>
-                    <div>
-                      <h3 className="t-h3">{d.title}</h3>
-                      <p className="t-body">
-                        {d.body}
-                      </p>
-                      {d.code && (
-                        <details className="more">
-                          <summary>
-                            Show the output <span aria-hidden>↓</span>
-                          </summary>
-                          <pre className="code" tabIndex={0}>
-                            {d.code.code}
-                          </pre>
-                        </details>
-                      )}
-                    </div>
+                  <p className="t-body">Real captures and the code that matters, captioned. Screens open full size.</p>
+                  <div className="case-figures">
+                    {figures.map((fig, i) => (
+                      <FigureBlock key={i} fig={fig} />
+                    ))}
                   </div>
-                ))}
-              </section>
+                </section>
+              )}
+            </div>
 
+            <section id="decisions" className="room decide" data-room={slug} aria-labelledby="decisions-h">
+              <div className="wrap">
+                <h2 id="decisions-h" className="t-display t-big t-rise">
+                  <Words>Decisions</Words>
+                </h2>
+                <p className="t-lead">The choices that shaped it, and what each one costs.</p>
+                <div className="decide-grid">
+                  <Dial count={f.decisions.length} />
+                  <div>
+                    {f.decisions.map((d) => (
+                      <div key={d.title} id={slugify(d.title)} className="decision">
+                        <h3>{d.title}</h3>
+                        <p className="t-lead">{d.body}</p>
+                        {d.code && (
+                          <details className="more-code">
+                            <summary>
+                              Show the output <span aria-hidden>↓</span>
+                            </summary>
+                            <pre className="code" tabIndex={0}>
+                              {d.code.code}
+                            </pre>
+                          </details>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div className="wrap case-end">
               <section id="outcomes" className="chapter" aria-labelledby="outcomes-h">
                 <h2 id="outcomes-h" className="t-h2">
                   Outcomes
                 </h2>
                 <dl className="outcomes">
                   {f.facts.map((x) => (
-                    <div key={x.label} className="outcome">
+                    <div key={x.label} className="outcome" style={{ "--n": x.value.length } as React.CSSProperties}>
                       <dt className="outcome-v">{x.value}</dt>
-                      <dd className="outcome-l">
-                        {x.label}
-                      </dd>
+                      <dd className="outcome-l">{x.label}</dd>
                     </div>
                   ))}
                 </dl>
                 <p className="source-note">Source: {s.source}</p>
-                <h3 className="t-h3">
-                  What it holds to
-                </h3>
-                <ul className="limits t-body">
-                  {f.claims.map((c) => (
-                    <li key={c}>{plain(c)}</li>
-                  ))}
-                </ul>
+                <div className="case-split">
+                  <h3 className="t-h2">What it holds to</h3>
+                  <ul className="limits">
+                    {f.claims.map((c) => (
+                      <li key={c}>{plain(c)}</li>
+                    ))}
+                  </ul>
+                </div>
               </section>
 
-              <section id="limits" className="chapter" aria-labelledby="limits-h">
+              <section id="limits" className="chapter case-split" aria-labelledby="limits-h">
                 <h2 id="limits-h" className="t-h2">
                   Limits and open questions
                 </h2>
-                <ul className="limits t-body">
-                  {s.limits.map((l) => (
-                    <li key={l}>{l}</li>
-                  ))}
-                </ul>
-                <p className="t-body">
-                  Questions about this one?{" "}
-                  <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(f.title)}`} className="link">
-                    Write to me
-                  </a>
-                  .
-                </p>
+                <div>
+                  <ul className="limits">
+                    {s.limits.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                  <p className="t-body">
+                    Questions about this one?{" "}
+                    <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(f.title)}`} className="link">
+                      Write to me
+                    </a>
+                    .
+                  </p>
+                </div>
               </section>
             </div>
           </div>
@@ -302,15 +302,14 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
             <Link href={`/work/${next.slug}`} className="next-link">
               <span className="next-text">
                 <span className="t-meta">Next project</span>
-                <span className="t-display">
-                  {next.title}{" "}
+                <RoomName slug={next.slug} />
+                <span className="t-h2">
+                  {ns.headline}.{" "}
                   <span className="ar" aria-hidden>
                     →
                   </span>
                 </span>
-                <span className="t-lead">{ns.headline}.</span>
               </span>
-              <ProjectLogo slug={next.slug} size={280} />
             </Link>
           </nav>
         </div>

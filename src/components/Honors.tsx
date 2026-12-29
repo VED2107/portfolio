@@ -15,7 +15,7 @@ export function Honors() {
         <div className="honor-first">
           <div className="honor-text">
             <p className="honor-1" aria-hidden>
-              1<em className="serif">st</em>
+              1<em>st</em>
             </p>
             <h2 id="honors-title" className="t-display">
               {first.title}

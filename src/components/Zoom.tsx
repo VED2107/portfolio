@@ -16,7 +16,7 @@ export function Zoom({ img, caption, callouts }: { img: Img; caption?: string; c
   return (
     <figure className="wide-figure">
       <button ref={btn} type="button" className="zoom" onClick={(e) => openFrom(dlg.current!, e.currentTarget)} aria-label={`Enlarge: ${img.alt}`}>
-        <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 1100px) 100vw, 1100px" quality={90} />
+        <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 1440px) 100vw, 1440px" quality={90} />
         {callouts?.map((c, i) => (
           <span key={c.n} className="pin" style={{ left: `${c.x}%`, top: `${c.y}%` }} aria-hidden>
             {i + 1}

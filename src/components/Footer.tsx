@@ -9,7 +9,7 @@ export function Footer() {
       <div className="wrap">
         <div className="footer-top">
           <h2 id="footer-title" className="t-display">
-            Have something worth <em className="serif">building</em>?
+            Have something worth building?
           </h2>
           <FooterSeals />
         </div>

@@ -4,6 +4,7 @@ import { getFiling, storyOf } from "@/lib/content";
 import { COVERS, CoverArt } from "./Cover";
 import { Notes } from "./Notes";
 import { ProjectLogo } from "./ProjectLogo";
+import { RoomName } from "./RoomName";
 
 /**
  * One project: its cover, then what it is and what it took. The heading link stretches over the
@@ -14,6 +15,7 @@ export function Feature({ slug, layout, preload, hint, sizes }: { slug: string; 
   const s = storyOf(slug);
   return (
     <article className={`feature feature-${layout}`}>
+      {(layout === "tall" || layout === "drop") && <RoomName slug={slug} aria-hidden />}
       <div className="feature-hold">
         <div className="feature-art">
           <ViewTransition name={`cover-${slug}`} share="cover-morph" default="none">
@@ -32,18 +34,15 @@ export function Feature({ slug, layout, preload, hint, sizes }: { slug: string; 
         </div>
       </div>
       <div className="caption">
-        <h3 className="caption-title">
-          <ProjectLogo slug={slug} size={88} />
-          <Link href={`/work/${slug}`} className="feature-link">
-            {f.title}
+        <ProjectLogo slug={slug} size={88} />
+        <h3 className="caption-headline">
+          <Link href={`/work/${slug}`} className="feature-link" aria-label={`${s.headline}. ${f.title}`}>
+            {s.headline}.{" "}
+            <span className="ar" aria-hidden>
+              →
+            </span>
           </Link>
         </h3>
-        <p className="caption-headline">
-          {s.headline}.{" "}
-          <span className="ar" aria-hidden>
-            →
-          </span>
-        </p>
         <div className="caption-meta">
           <p>{s.benefit}</p>
           <p className="t-meta">{f.stack.slice(0, 4).join(", ")}</p>

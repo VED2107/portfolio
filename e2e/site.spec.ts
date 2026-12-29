@@ -245,15 +245,6 @@ test("the opening stays closed under reduced motion", async ({ page }) => {
   await expect(page.locator(".intro-text")).toHaveCSS("opacity", "1");
 });
 
-test("the glass edge blurs the page, then clears at its end", async ({ page }) => {
-  await page.goto("/");
-  const band = page.locator(".edge i").last();
-  await expect(band).toHaveCSS("backdrop-filter", "blur(20px)");
-  await expect(band).toHaveCSS("opacity", "1");
-  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect(band).toHaveCSS("opacity", "0");
-});
-
 test("scrolling seeks NOVA's film", async ({ page }) => {
   await page.goto("/");
   const shown = () => page.locator("#work .reel > img").evaluateAll((els) => els.findLastIndex((e) => getComputedStyle(e).visibility === "visible"));
@@ -317,4 +308,95 @@ test("About opens through the ring, except when the lens photograph becomes the 
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator(".about-ring")).toHaveCSS("display", "none");
   await expect(page.locator(".about-top img")).toHaveCSS("clip-path", "none");
+});
+
+test("names fill their rooms without being cut off at any width", async ({ page, isMobile }) => {
+  for (const width of isMobile ? [320, 390] : [1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/work/amr-drug-repurposing", "/work/accounic"]) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const spill = await page.locator(".room-name").evaluateAll((els) =>
+        els.map((el) => {
+          const r = document.createRange();
+          r.selectNodeContents(el.firstElementChild!);
+          return Math.round(r.getBoundingClientRect().right - el.getBoundingClientRect().right);
+        }),
+      );
+      expect(spill.length).toBeGreaterThan(0);
+      expect(Math.max(...spill), `${path} at ${width}px`).toBeLessThanOrEqual(4);
+    }
+  }
+});
+
+test("the first screen holds the greeting, the words and the lens, and none covers another", async ({ page, isMobile }) => {
+  for (const [width, height] of isMobile ? [[390, 844]] : [[1440, 900], [1366, 768], [1024, 768], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const [name, text, lens] = await Promise.all([".intro .room-name", ".intro-text", ".lens"].map(async (s) => (await page.locator(s).boundingBox())!));
+    const at = `${width}x${height}`;
+    expect(lens.y, at).toBeGreaterThanOrEqual(name.y + name.height * 0.95);
+    expect(lens.y + lens.height, at).toBeLessThanOrEqual(height);
+    if (!isMobile) expect(text.x + text.width, at).toBeLessThanOrEqual(lens.x);
+  }
+});
+
+test("case study: the dial and the index follow the reading", async ({ page, isMobile }) => {
+  await page.goto("/work/nova");
+  await expect(page.locator(".dial text")).toHaveText("1");
+  await page.locator(".decision").nth(2).evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.2, behavior: "instant" }));
+  await expect(page.locator(".dial text")).toHaveText("3");
+  if (isMobile) return;
+  await expect(page.locator(".toc [aria-current]")).toHaveText("Decisions");
+  await page.locator(".toc").getByRole("link", { name: "Outcomes" }).click();
+  await expect(page.locator("#outcomes h2")).toBeInViewport();
+  await expect(page.locator(".toc [aria-current]")).toHaveText("Outcomes");
+});
+
+test("404: the point can be thrown, stays on the screen, and goes back in the ring", async ({ page }) => {
+  await page.goto("/nowhere");
+  const point = page.locator(".lost-mark circle");
+  await expect.poll(() => point.evaluate((el) => el.getAnimations().every((a) => a.playState === "finished"))).toBe(true);
+  const rest = (await point.boundingBox())!;
+  const width = page.viewportSize()!.width;
+  await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width * 0.6, 200, { steps: 4 });
+  await page.mouse.move(width * 0.8, 120, { steps: 4 });
+  await page.mouse.up();
+  // it lands on the same floor, inside the window
+  await expect.poll(async () => Math.round((await point.boundingBox())!.y - rest.y)).toBe(0);
+  const landed = (await point.boundingBox())!;
+  expect(landed.x + landed.width / 2).toBeLessThan(width);
+  await page.getByRole("button", { name: "Put it back" }).press("Enter");
+  await expect(page.locator(".lost-say")).toContainText("Back where it belongs");
+  await expect.poll(() => point.evaluate((el) => (el as SVGElement).style.translate)).toMatch(/^0px( 0px)?$/);
+});
+
+test("the lens is drawn through glass, and shows the plain photographs without WebGL", async ({ page, browser }) => {
+  await page.goto("/");
+  const glass = page.locator(".lens-photos canvas");
+  await expect(glass).toHaveCSS("opacity", "1");
+  const plain = await browser.newPage();
+  await plain.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await plain.goto("/");
+  await expect(plain.locator(".lens-photos img").first()).toBeVisible();
+  await expect(plain.locator(".lens-photos canvas")).toHaveCSS("opacity", "0");
+  await plain.close();
+});
+
+test("a page opens from the point that was pressed", async ({ page }) => {
+  await page.goto("/work/nova");
+  const link = page.locator(".next-link");
+  await link.scrollIntoViewIfNeeded();
+  const left = (await link.boundingBox())!.x;
+  const seen = page.waitForFunction(() => document.getAnimations().some((a) => (a as CSSAnimation).animationName === "iris-opens"));
+  await link.click({ position: { x: 60, y: 60 } });
+  await seen;
+  const x = await page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue("--iris-x")));
+  expect(x).toBeCloseTo(left + 60, -1);
+  await expect(page).not.toHaveURL(/nova$/);
+  await expect(page.locator("h1")).toBeVisible();
 });

@@ -25,6 +25,9 @@ export function CardLight() {
       if (!link) return;
       const root = document.documentElement;
       root.style.setProperty("--left-at", `${scrollY}px`);
+      // where the next page opens from: the point that was pressed, or the middle for a keyboard
+      root.style.setProperty("--iris-x", e.detail ? `${e.clientX}px` : "50vw");
+      root.style.setProperty("--iris-y", e.detail ? `${e.clientY}px` : "50vh");
       // with the lens still on screen its photograph becomes the portrait, so About skips its own opening
       root.toggleAttribute("data-from-lens", !!document.querySelector(".lens") && scrollY < innerHeight / 4);
     }

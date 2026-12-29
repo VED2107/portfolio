@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition, useEffect, useRef, useState } from "react";
 import { LENS } from "@/lib/content";
+import { createGlass, type Glass } from "@/lib/lens-glass";
 import { useSettled } from "@/lib/settled";
 
 const N = LENS.length;
@@ -27,7 +28,60 @@ export function Lens() {
   const [index, setIndex] = useState(0);
   const settled = useSettled();
 
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const glass = useRef<Glass | null>(null);
+  const tilt = useRef({ x: 0, y: 0 });
+
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  /** Draws the photographs through the glass; until it can, the photographs underneath are shown. */
+  function refract() {
+    const at = angle.current / STEP;
+    const from = Math.floor(at);
+    const t = at - from;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const images = photos.current.map((el) => el?.querySelector("img"));
+    const drawn = glass.current?.draw(images, wrap(from), wrap(from + 1), calm ? Math.round(t) : t < 0.001 ? 0 : t, tilt.current);
+    if (canvas.current) canvas.current.style.opacity = drawn ? "1" : "0";
+  }
+
+  useEffect(() => {
+    const el = canvas.current!;
+    const box = root.current!;
+    glass.current = createGlass(el);
+    if (!glass.current) return;
+    refract();
+    box.addEventListener("load", refract, true); // each photograph, as it arrives
+    const ro = new ResizeObserver(refract);
+    ro.observe(el);
+    // the light on the glass follows the pointer, with some weight
+    let frame = 0;
+    const aim = { x: 0, y: 0 };
+    const follow = () => {
+      const t = tilt.current;
+      t.x += (aim.x - t.x) * 0.09;
+      t.y += (aim.y - t.y) * 0.09;
+      box.style.transform = `perspective(1100px) rotateX(${(t.y * 11).toFixed(2)}deg) rotateY(${(t.x * 13).toFixed(2)}deg)`;
+      refract();
+      frame = Math.hypot(aim.x - t.x, aim.y - t.y) > 0.002 ? requestAnimationFrame(follow) : 0;
+    };
+    const look = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || scrollY > innerHeight) return;
+      const r = box.getBoundingClientRect();
+      aim.x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / innerWidth / 0.6));
+      aim.y = Math.max(-1, Math.min(1, (r.top + r.height / 2 - e.clientY) / innerHeight / 0.6));
+      frame ||= requestAnimationFrame(follow);
+    };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) addEventListener("pointermove", look, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      box.removeEventListener("load", refract, true);
+      removeEventListener("pointermove", look);
+      glass.current?.dispose();
+      glass.current = null;
+    };
+  }, []);
 
   function show(a: number) {
     angle.current = a;
@@ -36,7 +90,7 @@ export function Lens() {
     const from = Math.floor(at);
     const t = at - from;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const soft = calm ? 0 : Math.sin(Math.PI * t);
+    const soft = calm || canvas.current?.style.opacity === "1" ? 0 : Math.sin(Math.PI * t); // the glass blurs for itself
     photos.current.forEach((el, i) => {
       if (!el) return;
       const back = i === wrap(from);
@@ -46,6 +100,7 @@ export function Lens() {
       el.style.filter = soft > 0.01 && (back || front) ? `blur(${(soft * 18).toFixed(1)}px)` : "";
       el.style.transform = soft > 0.01 ? `scale(${(1 + soft * 0.07).toFixed(3)})` : "";
     });
+    refract();
     setIndex(wrap(Math.round(at)));
   }
 
@@ -136,7 +191,6 @@ export function Lens() {
   const now = LENS[index];
 
   return (
-    <div className="lens-block">
       <div ref={root} className="lens">
         <Link href="/about" className="lens-glass" aria-label="About Ved">
           <ViewTransition name="ved-photo" share="photo-morph" default="none">
@@ -149,27 +203,17 @@ export function Lens() {
                   }}
                   style={{ opacity: i ? 0 : 1 }}
                 >
-                  {(i === 0 || settled) && <Image src={p.src} alt={i === index ? p.alt : ""} fill sizes="(max-width: 860px) 76vw, 440px" preload={i === 0} loading={i ? "eager" : undefined} fetchPriority={i ? "low" : "high"} />}
+                  {(i === 0 || settled) && <Image src={p.src} alt={i === index ? p.alt : ""} fill crossOrigin="anonymous" sizes="(max-width: 860px) 70vw, 480px" preload={i === 0} loading={i ? "eager" : undefined} fetchPriority={i ? "low" : "high"} />}
                 </span>
               ))}
+              <canvas ref={canvas} aria-hidden />
             </span>
           </ViewTransition>
         </Link>
         <svg viewBox="0 0 256 256" className="lens-ring" aria-hidden>
           <path d="M228.46 186 A116 116 0 1 1 228.46 70" pathLength={1} {...drag} />
-          {[90, 180, 270].map((a) => (
-            <circle key={a} cx={128 + 116 * Math.round(Math.cos((a * Math.PI) / 180))} cy={128 + 116 * Math.round(Math.sin((a * Math.PI) / 180))} r="2.4" />
-          ))}
         </svg>
         <button type="button" className="lens-point" role="slider" aria-label="Focus" aria-valuemin={1} aria-valuemax={N} aria-valuenow={index + 1} aria-valuetext={`Photograph ${index + 1} of ${N}: ${now.caption}`} onKeyDown={key} {...drag} />
       </div>
-      <p className="lens-cap">
-        <span className="t-meta">
-          {index + 1}/{N}
-        </span>
-        <span>{now.caption}</span>
-        <span className="lens-hint">Turn the red point</span>
-      </p>
-    </div>
   );
 }

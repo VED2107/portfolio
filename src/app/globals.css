@@ -26,6 +26,7 @@
   --focus: #b8391c;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-archivo), "Arial Narrow", var(--font-geist), sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
   --font-voice: var(--font-serif-face, "Instrument Serif"), "Iowan Old Style", Georgia, serif;
 
@@ -141,34 +142,37 @@ figure {
 
 /* ------------------------------------------------------------------ type */
 
-.t-intro,
 .t-display,
 .t-h2,
 .t-h3 {
   margin: 0;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-weight: 620;
   text-wrap: balance;
-}
-.t-intro {
-  font-size: clamp(2.375rem, 5.15vw, 5.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.048em;
-  text-wrap: pretty;
 }
 .t-display {
   font-size: clamp(2.125rem, 4.3vw, 4.25rem);
   line-height: 1.04;
-  letter-spacing: -0.044em;
+  letter-spacing: -0.034em;
+}
+/* the opening line of a section */
+.t-big {
+  font-size: clamp(2.5rem, 8.8vw, 9.25rem);
+  font-stretch: 100%;
+  font-weight: 680;
+  line-height: 0.92;
+  letter-spacing: -0.042em;
 }
 .t-h2 {
   font-size: clamp(1.625rem, 2.5vw, 2.375rem);
   line-height: 1.12;
-  letter-spacing: -0.034em;
+  letter-spacing: -0.026em;
 }
 .t-h3 {
   font-size: 1.3125rem;
   line-height: 1.25;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.015em;
 }
 .t-lead {
   margin: 0;
@@ -190,18 +194,14 @@ figure {
 }
 .t-meta {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.5;
   color: var(--ink-3);
 }
-.serif {
-  font-family: var(--font-voice);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.09em;
-  letter-spacing: -0.02em;
+h1 em,
+.honor-1 em {
+  font-style: normal;
 }
 .soft {
   color: var(--ink-3);
@@ -217,6 +217,18 @@ figure {
 .prose strong {
   color: var(--ink);
   font-weight: 500;
+}
+
+.caption-headline,
+.outcome-v,
+.decision h3,
+.ship h3,
+.honor-1,
+.wordmark p,
+.dial text,
+.maker-input,
+.limits {
+  font-family: var(--font-display);
 }
 
 /* ------------------------------------------------------------------ links and buttons */
@@ -334,15 +346,8 @@ figure {
   top: 0;
   z-index: 50;
   padding-top: env(safe-area-inset-top);
-  background: color-mix(in oklab, var(--canvas) 78%, transparent);
-  backdrop-filter: blur(20px) saturate(1.8);
+  background: var(--canvas);
   view-transition-name: site-header;
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .site-header {
-    background: var(--canvas);
-    backdrop-filter: none;
-  }
 }
 .site-header .wrap {
   display: flex;
@@ -533,29 +538,62 @@ figure {
 
 /* ------------------------------------------------------------------ intro and lens */
 
+/* the greeting runs from wall to wall; under its end stands the lens, as large as the screen leaves room for */
 .intro {
+  --greeting: min(17.4vw, 262px);
+  --lens: clamp(280px, min(37vw, 100svh - var(--header) - var(--greeting) - 84px), 600px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(360px, 37vw, 580px));
-  align-items: center;
-  gap: clamp(32px, 5vw, 88px);
-  min-height: min(calc(100svh - var(--header) - 72px), 860px);
-  padding-block: 16px 32px;
+  grid-template-columns: minmax(0, 1fr) var(--lens);
+  column-gap: 6vw;
+  align-content: center;
+}
+.intro h1 {
+  display: contents;
+}
+.intro .room-name {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(20px, 4svh, 48px);
+}
+.intro-text {
+  align-self: center;
+}
+.intro-line {
+  margin: 0;
+  max-width: 19ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.35vw, 3.5rem);
+  font-stretch: 106%;
+  font-weight: 620;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 .intro-sub {
-  max-width: 44ch;
-  margin-top: clamp(20px, 2.2vw, 32px);
+  max-width: 42ch;
+  margin-top: clamp(18px, 2vw, 28px);
 }
 .intro-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 4px 28px;
   margin-top: 20px;
 }
+/* three things at three heights: a shadow on the page, the glass in its ring, the point above them.
+   Lens.tsx tilts them towards the pointer, so they move apart as real objects would. */
 .lens {
   --a: 0deg;
   container-type: inline-size;
   position: relative;
+  width: var(--lens);
   aspect-ratio: 1;
+  transform-style: preserve-3d;
+}
+.lens::before {
+  content: "";
+  position: absolute;
+  inset: 12% 2% -8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(20 14 8 / 0.42), rgb(20 14 8 / 0.16) 62%, transparent);
+  transform: translateZ(-90px);
 }
 .lens-glass {
   position: absolute;
@@ -576,6 +614,14 @@ figure {
 .lens-photos img {
   object-fit: cover;
 }
+.lens-photos canvas {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
 .lens-ring {
   position: absolute;
   inset: 0;
@@ -583,6 +629,7 @@ figure {
   height: 100%;
   overflow: visible;
   pointer-events: none;
+  transform: translateZ(26px);
 }
 .lens-ring path {
   fill: none;
@@ -590,9 +637,6 @@ figure {
   stroke-width: 7;
   pointer-events: stroke;
   cursor: grab;
-}
-.lens-ring circle {
-  fill: var(--canvas);
 }
 /* the point: a big invisible target around a small vermilion disc */
 .lens-point {
@@ -604,7 +648,7 @@ figure {
   border-radius: 50%;
   touch-action: none;
   cursor: grab;
-  transform: rotate(var(--a)) translateX(var(--reach));
+  transform: translateZ(48px) rotate(var(--a)) translateX(var(--reach));
 }
 .lens-point::before {
   content: "";
@@ -628,26 +672,13 @@ figure {
   outline-offset: -8px;
   border-radius: 50%;
 }
-.lens-cap {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: 18px 0 0;
-  padding-inline: 9.5%;
-  font-size: 0.9375rem;
-  color: var(--ink-2);
-}
-.lens-hint {
-  margin-left: auto;
-  color: var(--ink-3);
-}
 @media (prefers-reduced-motion: no-preference) {
   .lens-photos {
-    animation: iris 1400ms var(--spring-soft);
+    animation: iris 1200ms var(--spring-soft);
   }
   .lens-ring path {
     stroke-dasharray: 1;
-    animation: ring-draw 1300ms var(--spring-soft);
+    animation: ring-draw 1200ms var(--spring-soft);
   }
   .lens-point {
     animation: point-land 1500ms var(--spring);
@@ -656,7 +687,6 @@ figure {
 @keyframes iris {
   from {
     clip-path: circle(6%);
-    transform: scale(1.3);
   }
   to {
     clip-path: circle(50%);
@@ -669,26 +699,24 @@ figure {
 }
 @keyframes point-land {
   from {
-    transform: rotate(-150deg) translateX(var(--reach));
+    transform: translateZ(48px) rotate(-150deg) translateX(var(--reach));
   }
 }
 @media (max-width: 860px) {
   .intro {
+    --lens: min(78vw, 100svh - var(--header) - 400px, 520px);
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    min-height: 0;
-    padding-block: 28px 0;
+    row-gap: 32px;
   }
-  .lens-block {
-    width: min(100%, 520px);
-    margin-inline: auto;
+  .intro .room-name {
+    margin-bottom: -12px;
   }
-  .lens-cap {
-    padding-inline: 0;
+  .intro-line,
+  .intro-sub {
+    max-width: none;
   }
-  .intro-actions {
-    column-gap: 18px;
-    font-size: 1.0625rem;
+  .lens {
+    justify-self: center;
   }
 }
 
@@ -710,7 +738,7 @@ figure {
       --pin: 0px;
       margin-top: calc(-1 * (var(--header) + env(safe-area-inset-top)));
     }
-    :where(.opening) :where(.intro-text, .lens-cap, .lens, .lens-glass, .wall, .wall-plane, .wall-row, .wall-line),
+    :where(.opening) :where(.intro .room-name, .intro-text, .lens, .lens-glass, .wall, .wall-plane, .wall-line),
     :where(.wall)::after {
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -723,7 +751,7 @@ figure {
       height: 115svh;
     }
     /* keyboard focus on the intro brings it back, whatever the scroll position */
-    .opening:has(:focus-visible) :is(.intro-text, .lens-cap, .lens, .lens-glass, .wall) {
+    .opening:has(:focus-visible) :is(.room-name, .intro-text, .lens, .lens-glass, .wall) {
       animation: none;
     }
     .opening-stage {
@@ -735,12 +763,13 @@ figure {
       padding-top: calc(var(--header) + env(safe-area-inset-top));
       overflow: clip;
     }
-    .opening .intro-text,
-    .opening .lens-cap {
+    .opening .intro .room-name,
+    .opening .intro-text {
       animation-name: open-words;
     }
     .opening .lens {
       z-index: 2;
+      will-change: transform; /* enlarged as it was painted, not painted again at every size */
       animation-name: open-ring;
       animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
     }
@@ -769,14 +798,14 @@ figure {
       gap: 1.4vw;
       translate: -50% -50%;
       rotate: -11deg;
+      will-change: transform;
       animation-name: open-plane;
       animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
     }
     .wall-row {
       display: flex;
       gap: 1.4vw;
-      animation-name: open-row;
-      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+      translate: calc(var(--way) * 4vw);
     }
     .wall-row span {
       position: relative;
@@ -794,8 +823,7 @@ figure {
       inset: 0;
       background: #0a0a0a;
       opacity: 0.62;
-      animation-name: open-dim;
-      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+      animation: none;
     }
     .wall-line {
       position: absolute;
@@ -804,9 +832,11 @@ figure {
       display: grid;
       place-content: center;
       margin: 0;
-      font-size: clamp(2.75rem, 9.5vw, 10rem);
-      font-weight: 500;
-      letter-spacing: -0.055em;
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 8.6vw, 9rem);
+      font-stretch: 118%;
+      font-weight: 700;
+      letter-spacing: -0.04em;
       line-height: 1;
       animation-name: open-line;
     }
@@ -816,7 +846,6 @@ figure {
   45%,
   to {
     opacity: 0;
-    filter: blur(12px);
   }
 }
 /* the ring and the hole behind it grow by the same amount on the same curve */
@@ -848,19 +877,6 @@ figure {
 @keyframes open-plane {
   from {
     scale: 1.3;
-  }
-}
-@keyframes open-row {
-  from {
-    translate: calc(var(--way) * 7vw);
-  }
-  to {
-    translate: calc(var(--way) * -7vw);
-  }
-}
-@keyframes open-dim {
-  from {
-    opacity: 0;
   }
 }
 @keyframes open-line {
@@ -939,6 +955,9 @@ button.card:active {
 @media (prefers-reduced-motion: no-preference) {
   h1 .w {
     animation: rise 900ms var(--spring-soft) calc(80ms + var(--i) * 32ms) backwards;
+  }
+  .case-name .room-name > span {
+    animation: rise 1100ms var(--spring-soft) backwards;
   }
 }
 @keyframes rise {
@@ -1020,6 +1039,7 @@ button.card:active {
   --ink-3: #2b170c;
   --line: #b94f1a;
   --focus: #161412;
+  --accent: #fff4e8;
 }
 .room[data-room="swiftdrop"] {
   --canvas: #121014;
@@ -1119,27 +1139,18 @@ button.card:active {
 /* covers open like an aperture as they arrive; they are readable at every stage of it */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .feature-full .cover,
-    .pair .cover,
-    .scope img {
-      animation: aperture linear both;
+    /* a cover lies back in the room and stands up as you reach it */
+    .feature-full .feature-art {
+      transform-origin: 50% 100%;
+      animation: stand-up linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    .feature-full .cover > :is(picture, video),
-    .pair .cover > picture {
-      animation: settle-back linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
+      animation-range: entry 0% entry 95%;
     }
   }
 }
-@keyframes aperture {
+@keyframes stand-up {
   from {
-    clip-path: inset(9% 11% round 48px);
-  }
-  to {
-    clip-path: inset(0 round 0px);
+    transform: perspective(1500px) rotateX(38deg) scale(0.9);
   }
 }
 
@@ -1147,6 +1158,36 @@ button.card:active {
   from {
     transform: scale(1.14);
   }
+}
+
+/* ------------------------------------------------------------------ names */
+
+/* A project's name fills its room from wall to wall (RoomName.tsx knows how wide each one is), and
+   the cover stands in front of its feet. */
+.room-name {
+  container-type: inline-size;
+  display: block;
+  margin-bottom: clamp(20px, 2vw, 32px);
+}
+.room-name > span {
+  display: block;
+  margin-left: -0.035em;
+  font-family: var(--font-display);
+  font-size: calc(99.4cqw / var(--ems));
+  font-weight: 680;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.work .room-name {
+  margin-bottom: 0;
+}
+.work .room-name > span {
+  margin-bottom: 0.1em; /* clear of the descenders */
+}
+
+.work .nova-name {
+  padding-bottom: 0;
 }
 
 /* ------------------------------------------------------------------ features */
@@ -1191,31 +1232,20 @@ button.card:active {
   border-radius: 0;
   box-shadow: none;
 }
-.caption-title .logo {
-  width: 44px;
+.caption > .logo {
+  width: 56px;
+  grid-column: span 1;
 }
 .feature-screen .logo {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
 }
-.caption-title {
-  display: flex;
-  align-items: center;
-  align-self: start;
-  gap: 14px;
-  grid-column: span 3;
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-}
 .caption-headline {
-  grid-column: span 5;
+  grid-column: 2 / span 6;
   margin: 0;
   font-size: clamp(1.375rem, 2vw, 1.875rem);
-  font-weight: 500;
+  font-weight: 620;
   line-height: 1.14;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.024em;
   text-wrap: balance;
 }
 .caption-meta {
@@ -1581,9 +1611,10 @@ button.card:active {
 .honor-1 {
   margin: 0 0 0 -0.05em;
   font-size: clamp(11rem, 24vw, 23rem);
-  font-weight: 500;
+  font-stretch: 112%;
+  font-weight: 800;
   line-height: 0.74;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.05em;
   color: #e9c469;
 }
 /* the light crosses the gold as the page moves */
@@ -1605,8 +1636,8 @@ button.card:active {
     background-position: 0 0;
   }
 }
-.honor-1 .serif {
-  font-size: 0.72em;
+.honor-1 em {
+  font-size: 0.5em;
   margin-left: 0.04em;
 }
 .honor-text .t-display {
@@ -1666,9 +1697,6 @@ button.card:active {
   margin-top: var(--gap);
   padding-block: clamp(72px, 9vw, 144px);
   background: var(--panel);
-}
-.method .t-display {
-  max-width: 19ch;
 }
 .maker {
   display: grid;
@@ -1771,7 +1799,7 @@ button.card:active {
   justify-content: space-between;
   gap: 24px;
 }
-.exp-head .t-h2 {
+.exp-head .t-display {
   max-width: 20ch;
 }
 .exp-controls {
@@ -1885,8 +1913,7 @@ dialog.sheet {
   overscroll-behavior: contain;
 }
 dialog.sheet::backdrop {
-  background: rgb(14 14 12 / 0.5);
-  backdrop-filter: blur(28px) saturate(1.4);
+  background: rgb(14 14 12 / 0.72);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* grows out of what was pressed, and goes back to it (open-from.ts); both can be interrupted */
@@ -1958,18 +1985,13 @@ dialog.lightbox .sheet-close {
 /* ------------------------------------------------------------------ case study */
 
 .case-open {
-  padding-top: clamp(32px, 5vw, 80px);
+  padding-top: clamp(20px, 2.4vw, 40px);
+}
+.case-name {
+  margin: 0;
 }
 .ident {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  margin: 0 0 clamp(16px, 2vw, 28px);
-}
-.ident span:first-child {
-  font-weight: 500;
-}
-.ident span:last-child {
+  margin: 0;
   color: var(--ink-2);
 }
 .case-title {
@@ -1982,17 +2004,18 @@ dialog.lightbox .sheet-close {
 }
 .case-title > .logo {
   grid-area: 1 / 2 / span 3;
-  align-self: center;
+  align-self: end;
   justify-self: end;
-  width: min(100%, 320px);
+  width: min(100%, 220px);
 }
 .case-open .t-display {
-  max-width: 17ch;
-  font-size: clamp(2.375rem, 5.6vw, 5.5rem);
+  max-width: 20ch;
+  margin-top: 12px;
+  font-size: clamp(2rem, 4vw, 4rem);
 }
 .case-abstract {
   max-width: 60ch;
-  margin-top: 28px;
+  margin-top: 20px;
 }
 .facts {
   display: grid;
@@ -2008,78 +2031,95 @@ dialog.lightbox .sheet-close {
 .case-hero {
   padding-top: clamp(36px, 4vw, 64px);
 }
-.case-layout {
+/* the index and the story share one cell, so the index can float over all of it and stop where it ends */
+.case-body {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  gap: 24px;
-  padding-top: clamp(24px, 4vw, 56px);
-  padding-bottom: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
 }
-.case-main {
-  display: contents;
+.case-body > * {
+  grid-area: 1 / 1;
 }
-.case-main > .toc {
-  grid-row: 1 / span 9;
-}
-.case-main > :not(.toc) {
-  grid-column: 2;
-  min-width: 0;
-}
-.toc-inner {
+.toc {
   position: sticky;
-  top: calc(var(--header) + 32px);
-  padding-top: clamp(40px, 5vw, 72px);
+  z-index: 31;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  place-self: end center;
+  margin-block: 40px 20px;
+  border-radius: 999px;
+  background: #1b1b19;
+  color: #c9c9c3;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 12px 32px rgb(0 0 0 / 0.22);
 }
 .toc ol {
+  display: flex;
+  margin: 0;
+  padding: 0 10px;
   list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
 }
 .toc a {
-  position: relative;
   display: block;
-  padding-block: 6px;
-  color: var(--ink-3);
+  padding: 11px 14px 11px 28px;
   font-size: 1rem;
-  transition: color 160ms var(--ease-ui), transform 520ms var(--spring);
+  line-height: 1.4;
+  transition: color 160ms var(--ease-ui);
 }
-.toc a:hover {
-  color: var(--ink);
+.toc a:is(:hover, [aria-current="true"]) {
+  color: #fff;
 }
-.toc a::before {
-  content: "";
+.toc a:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+  border-radius: 999px;
+}
+/* the point of the mark: it marks where you are */
+.toc > i {
   position: absolute;
   top: calc(50% - 4px);
-  left: -16px;
+  left: 13px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent);
-  scale: 0;
-  transition: scale 520ms var(--spring);
-}
-.toc a[aria-current="true"] {
-  color: var(--ink);
-  transform: translateX(16px);
-}
-.toc a[aria-current="true"]::before {
-  scale: 1;
+  background: #e8664a;
+  transition: transform 520ms var(--spring);
 }
 .toc-mobile {
   display: none;
 }
 .chapter {
-  padding-top: clamp(40px, 5vw, 72px);
+  padding-top: clamp(72px, 9vw, 144px);
 }
-.chapter > .t-h2 + *,
-.chapter > div > .t-h2 + * {
+.chapter > .t-h2 + .t-body {
   margin-top: 16px;
 }
-.chapter .prose {
-  font-size: 1.1875rem;
+/* the claim at full voice, then the reason for it, set in from the edge */
+.case-problem .t-display {
+  max-width: 24ch;
+  margin-top: 24px;
+  font-size: clamp(2rem, 5vw, 5rem);
 }
-.wide-figure {
-  margin-top: 40px;
+.case-problem .t-lead {
+  max-width: 54ch;
+  margin: clamp(32px, 4vw, 64px) 0 0 auto;
+  margin-right: 8.33%;
+}
+.case-figures {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(48px, 6vw, 96px) 24px;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.case-figures > * {
+  grid-column: 1 / -1;
+}
+@media (min-width: 961px) {
+  /* one across the room, then they lean on one wall and the other */
+  .case-figures > :nth-child(even),
+  .case-figures > :has(.code) {
+    grid-column: 4 / -1;
+  }
+  .case-figures > :nth-child(odd):not(:first-child, :has(.code)) {
+    grid-column: 1 / span 9;
+  }
 }
 .wide-figure figcaption {
   max-width: 68ch;
@@ -2098,6 +2138,7 @@ dialog.lightbox .sheet-close {
 .zoom img {
   width: 100%;
   border: 1px solid var(--line);
+  border-radius: clamp(10px, 1.2vw, 18px);
 }
 .zoom-hint {
   position: absolute;
@@ -2152,6 +2193,7 @@ dialog.lightbox .sheet-close {
 .code {
   margin: 0;
   padding: clamp(16px, 2vw, 28px);
+  border-radius: clamp(10px, 1.2vw, 18px);
   background: #111110;
   color: #e9e9e3;
   font-family: var(--font-mono);
@@ -2169,51 +2211,123 @@ dialog.lightbox .sheet-close {
   width: 100%;
   min-width: 640px;
 }
+/* decisions: the ring of the mark is the dial, and its point turns to the one being read */
+.decide {
+  margin-top: clamp(80px, 10vw, 160px);
+  padding-block: clamp(72px, 9vw, 144px);
+}
+.decide[data-room="ved-exe"] {
+  --canvas: #1b1b19;
+  --ink: #f6f6f2;
+  --ink-2: #b9b9b2;
+  --ink-3: #9c9c95;
+  --focus: #f08a70;
+}
+.decide > .wrap > .t-lead {
+  margin-top: 20px;
+}
+.decide-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 6vw, 112px);
+}
+.dial {
+  --size: min(30vw, 52svh, 440px);
+  position: sticky;
+  top: calc(50svh - var(--size) / 2 + var(--header) / 3);
+  align-self: start;
+  width: var(--size);
+  /* level with the first decision when it is read, and with the last when the room leaves */
+  margin-block: calc(28svh - var(--size) / 2 + 2rem);
+}
+.dial svg {
+  display: block;
+  overflow: visible;
+}
+.dial path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+}
+.dial circle {
+  transform-origin: 128px 128px;
+}
+.dial-stop {
+  fill: var(--canvas);
+}
+.dial-point {
+  fill: var(--accent);
+  stroke: var(--canvas);
+  stroke-width: 6;
+  transition: transform 900ms var(--spring);
+}
+.dial text {
+  fill: currentColor;
+  font-size: 104px;
+  font-weight: 680;
+  letter-spacing: -0.05em;
+  transform-origin: 128px 128px;
+  transition: opacity 260ms var(--ease-ui), transform 620ms var(--spring);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
 .decision {
   display: grid;
-  grid-template-columns: 44px minmax(0, 62ch);
-  padding-top: 36px;
+  align-content: center;
+  min-height: 56svh;
+  padding-block: 40px;
+  scroll-margin-top: 14svh;
 }
-.decision-no {
-  font-variant-numeric: tabular-nums;
-  line-height: 1.6;
-  color: var(--ink-3);
+.decision h3 {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(1.875rem, 4.2vw, 4.25rem);
+  font-weight: 620;
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
 }
-.decision .t-body {
-  margin-top: 8px;
+.decision .t-lead {
+  max-width: 48ch;
+  margin-top: clamp(16px, 1.6vw, 24px);
 }
-.more summary {
+.more-code summary {
   display: inline-block;
   min-height: 44px;
+  margin-top: 8px;
   padding-block: 10px;
   color: var(--ink);
   font-weight: 500;
   cursor: pointer;
   list-style: none;
 }
-.more summary::-webkit-details-marker,
+.more-code summary::-webkit-details-marker,
 .toc-mobile summary::-webkit-details-marker {
   display: none;
 }
 .outcomes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 32px clamp(20px, 3vw, 48px);
-  margin: 0;
+  margin: clamp(24px, 3vw, 48px) 0 0;
 }
-.chapter > .t-h2 + .outcomes {
-  margin-top: 32px;
+.outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  align-items: end;
+  gap: 8px 24px;
+  padding-block: clamp(16px, 2vw, 32px);
+  border-top: 1px solid var(--line);
 }
 .outcome-v {
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
-  font-weight: 500;
-  line-height: 1.05;
+  font-size: min(14.5vw, 15rem);
+  font-weight: 680;
+  line-height: 0.86;
   letter-spacing: -0.045em;
+  white-space: nowrap;
 }
 .outcome-l {
   max-width: 28ch;
-  margin: 8px 0 0;
-  font-size: 1rem;
+  margin: 0;
   line-height: 1.4;
   color: var(--ink-2);
 }
@@ -2222,36 +2336,41 @@ dialog.lightbox .sheet-close {
   font-size: 0.9375rem;
   color: var(--ink-3);
 }
-.chapter .t-h3 {
-  margin-top: 0;
+.case-split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 24px;
 }
-.source-note + .t-h3 {
-  margin-top: 48px;
+.case-split > .t-h2 {
+  max-width: 14ch;
+}
+div.case-split {
+  margin-top: clamp(72px, 9vw, 144px);
 }
 .limits {
   display: grid;
-  gap: 12px;
-  max-width: 66ch;
-  margin-block: 16px 0;
-  padding-left: 1.1em;
-  list-style: disc;
-}
-.limits li::marker {
-  color: var(--ink-3);
+  gap: 0.8em;
+  max-width: 44ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1.1875rem, 1.75vw, 1.625rem);
+  line-height: 1.36;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
 }
 .limits + .t-body {
   margin-top: 32px;
+}
+.case-end {
+  padding-bottom: calc(var(--gap) + 40px);
 }
 .case-next {
   padding-block: var(--gap);
 }
 .next-link {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(110px, 20vw, 280px);
-  align-items: center;
   gap: 24px;
-  padding-top: clamp(32px, 4vw, 56px);
-  border-top: 2px solid var(--ink);
 }
 .next-text {
   display: grid;
@@ -2260,12 +2379,6 @@ dialog.lightbox .sheet-close {
 @media (max-width: 960px) {
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .case-layout {
-    display: block;
-  }
-  .case-main {
-    display: block;
   }
   .toc {
     display: none;
@@ -2302,8 +2415,54 @@ dialog.lightbox .sheet-close {
     padding-block: 10px;
     color: var(--ink-2);
   }
+}
+@media (max-width: 760px) {
+  /* the film stands in the middle of the screen; bring the name down to it */
+  .nova-name {
+    position: relative;
+    z-index: 1;
+    margin-bottom: -20svh;
+  }
+  .case-problem .t-lead {
+    margin-inline: 0;
+  }
+  /* on a phone the dial rides in the corner beside the headline */
+  .decide-grid {
+    display: block;
+    margin-top: 24px;
+  }
+  .dial {
+    --size: 76px;
+    z-index: 1;
+    top: calc(var(--header) + 16px);
+    margin: 0 0 calc(-1 * var(--size)) auto;
+  }
+  .dial path {
+    stroke-width: 14;
+  }
+  .dial-stop {
+    display: none;
+  }
+  .dial-point {
+    r: 22px;
+    stroke-width: 10;
+  }
+  .dial text {
+    font-size: 112px;
+  }
   .decision {
-    grid-template-columns: 36px minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 0 72px;
+  }
+  .decision h3 {
+    padding-right: 92px;
+  }
+  .outcome,
+  .case-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .outcome-v {
+    font-size: min(21vw, 88vw / (var(--n) * 0.52));
   }
 }
 @media (max-width: 760px) {
@@ -2314,10 +2473,7 @@ dialog.lightbox .sheet-close {
     grid-template-columns: minmax(0, 1fr);
   }
   .case-title > .logo {
-    grid-area: auto;
-    justify-self: start;
-    width: 80px;
-    margin-bottom: 20px;
+    display: none;
   }
 }
 @media (max-width: 480px) {
@@ -2475,8 +2631,6 @@ dialog.lightbox .sheet-close {
 }
 .about-story > h2 {
   grid-column: 1 / -1;
-  font-size: clamp(2.75rem, 8vw, 8.5rem);
-  line-height: 0.96;
 }
 .story-text {
   gap: 1.7em;
@@ -2508,8 +2662,7 @@ dialog.lightbox .sheet-close {
   width: fit-content;
   padding: 8px 14px;
   border-radius: 14px;
-  background: rgb(20 19 17 / 0.62);
-  backdrop-filter: blur(18px) saturate(1.6);
+  background: #141311;
   color: #fff;
   font-size: 0.875rem;
   font-weight: 500;
@@ -2614,9 +2767,40 @@ dialog.lightbox .sheet-close {
 .about-ship {
   padding-block: var(--gap);
 }
-.about-ship > h2 {
-  font-size: clamp(2.75rem, 8vw, 8.5rem);
-  line-height: 0.96;
+/* the point of the row under the pointer opens until the whole row stands in that project's room */
+.ship-flood {
+  position: absolute;
+  inset: 0 calc(-1 * var(--gutter));
+  clip-path: circle(0px at calc(var(--gutter) + 8px) 50%);
+  transition: clip-path 260ms var(--ease-ui);
+}
+.ship-flood:not([data-room]) {
+  background: var(--accent);
+}
+.ship-flood[data-room="ved-exe"] {
+  background: #1b1b19;
+}
+.ship .index-row > :not(.ship-flood, .index-peek) {
+  position: relative;
+}
+@media (hover: hover) {
+  .ship .index-row:is(:hover, :focus-within) {
+    --ink: #161412;
+    --ink-2: #161412;
+    --ink-3: #161412;
+    --focus: #161412;
+    color: var(--ink);
+  }
+  .ship .index-row:is(:hover, :focus-within):has(:is([data-room="amr-drug-repurposing"], [data-room="nova"], [data-room="vinnys-atelier"], [data-room="accounic"], [data-room="swiftdrop"], [data-room="ved-exe"])) {
+    --ink: #fff;
+    --ink-2: #fff;
+    --ink-3: #fff;
+    --focus: #fff;
+  }
+  .ship .index-row:is(:hover, :focus-within) .ship-flood {
+    clip-path: circle(150% at calc(var(--gutter) + 8px) 50%);
+    transition: clip-path 640ms var(--ease-focus);
+  }
 }
 .ship {
   margin: clamp(32px, 5vw, 72px) 0 0;
@@ -2632,10 +2816,10 @@ dialog.lightbox .sheet-close {
 }
 .ship h3 {
   margin: 0;
-  font-size: clamp(1.5rem, 3.1vw, 2.875rem);
-  font-weight: 500;
+  font-size: clamp(1.75rem, 4.2vw, 4rem);
+  font-weight: 620;
   line-height: 1.1;
-  letter-spacing: -0.042em;
+  letter-spacing: -0.03em;
 }
 .ship .link {
   text-decoration-color: transparent;
@@ -2695,7 +2879,6 @@ dialog.lightbox .sheet-close {
     padding: 10px 0 0;
     border-radius: 0;
     background: none;
-    backdrop-filter: none;
     color: var(--ink-2);
     font-size: 0.875rem;
   }
@@ -2724,8 +2907,20 @@ dialog.lightbox .sheet-close {
   margin-bottom: 40px;
   overflow: visible;
 }
+/* where it comes to rest, as in Lost.tsx; the clear edge makes it easy to pick up */
 .lost-mark circle {
   translate: 150px 92px;
+  stroke: transparent;
+  stroke-width: 28;
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+}
+.lost-mark circle:active {
+  cursor: grabbing;
+}
+.lost-say {
+  margin-top: 20px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .lost-mark circle {
@@ -2778,13 +2973,19 @@ dialog.lightbox .sheet-close {
   gap: 32px;
 }
 .footer-top .t-display {
-  max-width: 14ch;
-  font-size: clamp(2.5rem, 6.6vw, 6.5rem);
+  font-size: clamp(2.5rem, 8.8vw, 9.25rem);
+  font-stretch: 100%;
+  font-weight: 680;
+  line-height: 0.94;
+  letter-spacing: -0.042em;
 }
 .footer-seals {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+.footer-seals .link {
+  white-space: nowrap;
 }
 .footer-mark {
   width: clamp(72px, 8vw, 120px);
@@ -2858,10 +3059,11 @@ dialog.lightbox .sheet-close {
 }
 .wordmark p {
   margin: 0 0 0 -0.05em;
-  font-size: 17.9cqw;
-  font-weight: 500;
+  font-size: 18.6cqw;
+  font-stretch: 89%;
+  font-weight: 680;
   line-height: 0.95;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
 }
 @supports (animation-timeline: view()) {
@@ -2871,12 +3073,6 @@ dialog.lightbox .sheet-close {
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
-  }
-}
-@keyframes focus-pull {
-  from {
-    filter: blur(10px);
-    opacity: 0.2;
   }
 }
 @media (max-width: 860px) {
@@ -2901,10 +3097,6 @@ dialog.lightbox .sheet-close {
 
 /* Each project arrives the way it works. All of it is scroll-driven and decorative: without scroll
    timelines, or with reduced motion, every section is simply in place. */
-.stairs,
-.beads {
-  display: none;
-}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* AMR: a capsule rises over the wall and opens into the room */
@@ -2920,6 +3112,24 @@ dialog.lightbox .sheet-close {
       animation: capsule linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
+    }
+
+    /* the name rises from behind the cover as its room arrives */
+    .work .room-name {
+      view-timeline: --name;
+    }
+    .work .room-name > span {
+      animation: from-behind cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: --name;
+      animation-range: entry 0% cover 34%;
+    }
+    .next-link .room-name {
+      view-timeline: --name;
+    }
+    .next-link .room-name > span {
+      animation: rise cubic-bezier(0.2, 0.6, 0.2, 1) both;
+      animation-timeline: --name;
+      animation-range: entry 0% cover 28%;
     }
 
     /* NOVA: the lights go down, and scrolling seeks */
@@ -2981,51 +3191,6 @@ dialog.lightbox .sheet-close {
       animation-timeline: --graph;
       animation-range: entry 0% cover 50%;
     }
-    .feature-side .ring-edges path {
-      stroke-dasharray: 1;
-      animation: ring-draw linear both;
-      animation-timeline: --graph;
-      animation-range: entry 30% cover 55%;
-    }
-
-    /* STC: the next room arrives one step at a time */
-    .stairs {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: end;
-      height: 25vw;
-      margin-top: clamp(24px, 4vw, 64px);
-      margin-bottom: calc(-1 * clamp(56px, 7.5vw, 120px));
-      overflow: clip;
-      view-timeline: --stairs;
-    }
-    .stairs i {
-      height: calc(var(--s) * 3.6vw);
-      margin-right: -1px;
-      background: #ffd85a;
-      animation: step-up linear both;
-      animation-timeline: --stairs;
-      animation-range: entry calc(var(--s) * 9%) entry calc(var(--s) * 9% + 50%);
-    }
-    .stairs i:nth-child(1) { --s: 1; }
-    .stairs i:nth-child(2) { --s: 2; }
-    .stairs i:nth-child(3) { --s: 3; }
-    .stairs i:nth-child(4) { --s: 4; }
-    .stairs i:nth-child(5) { --s: 5; }
-    .stairs b {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 5vw;
-      height: 5vw;
-      border-radius: 50%;
-      background: #f39c12;
-      animation: climb linear both;
-      animation-timeline: --stairs;
-      animation-range: entry 85% cover 78%;
-    }
-
     /* the pair pass each other */
     .pair {
       view-timeline: --pair;
@@ -3041,36 +3206,7 @@ dialog.lightbox .sheet-close {
       --by: -5vw;
     }
 
-    /* SwiftDrop: files cross the room */
-    .beads {
-      position: relative;
-      display: block;
-      height: clamp(30px, 6vw, 88px);
-      margin-bottom: clamp(48px, 6vw, 96px);
-      overflow: clip;
-      view-timeline: --beads;
-    }
-    .beads::before {
-      content: "";
-      position: absolute;
-      inset: 50% 0 auto;
-      height: 2px;
-      background: linear-gradient(90deg, #ff5a36, var(--line) 85%);
-    }
-    .beads i {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      box-shadow: inset -0.5vw -0.7vw 1.6vw rgb(0 0 0 / 0.35), inset 0.4vw 0.5vw 1vw rgb(255 255 255 / 0.45);
-      animation: cross linear both;
-      animation-timeline: --beads;
-      animation-range: cover calc(34% - var(--i) * 5%) cover calc(114% - var(--i) * 5%);
-    }
-
-    /* recognition: the number fills the room, then takes its place */
+    /* recognition: the light crosses the gold */
     .honors {
       overflow: clip;
     }
@@ -3078,15 +3214,8 @@ dialog.lightbox .sheet-close {
       position: relative;
       z-index: 1;
       transform-origin: 0 0;
-      animation: foil linear both, take-place cubic-bezier(0.5, 0, 0.3, 1) both;
-      animation-timeline: view(), view();
-      animation-range: normal, cover 14% cover 58%;
-    }
-
-    .honor-text > :not(.honor-1) {
-      animation: line-arrives linear both;
+      animation: foil linear both;
       animation-timeline: view();
-      animation-range: cover 16% cover 34%;
     }
 
     /* method: the seal turns like a dial until it lands on the name */
@@ -3111,43 +3240,11 @@ dialog.lightbox .sheet-close {
       animation-range: cover 22% cover 62%;
     }
 
-    /* and each one stands up as it is dealt, and leans away as it leaves */
-    .strip li {
-      transform-origin: 50% 100%;
-      animation: deal linear both;
-      animation-timeline: view(inline);
-    }
-
-    /* cards come up from further away, never faded */
-    .glance .card,
-    .more .card,
-    .honor-rest li {
-      animation: come-forward cubic-bezier(0.2, 0.6, 0.2, 1) backwards; /* no forward fill: it would outrank the press */
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-    :is(.glance, .more) .card:nth-child(even),
-    .honor-rest li:nth-child(even) {
-      animation-range: entry 12% cover 42%;
-    }
-
     /* the clock is wound to the present as it comes into view */
     .sky g {
       animation: wind cubic-bezier(0.2, 0.6, 0.2, 1) both;
       animation-timeline: view();
       animation-range: entry 0% cover 55%;
-    }
-
-    /* what was shipped rises out of its own line, and its point lands */
-    .ship h3 {
-      animation: rise cubic-bezier(0.2, 0.6, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 24%;
-    }
-    .ship-point {
-      animation: land linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 30%;
     }
 
     .t-rise {
@@ -3236,11 +3333,6 @@ dialog.lightbox .sheet-close {
         font-size: 1.4375rem;
       }
     }
-    .story-text p {
-      animation: read-in linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 38%;
-    }
     .about-top img {
       animation: var(--opening, none 0s), settle-back linear both reverse;
       animation-timeline: auto, view();
@@ -3273,13 +3365,6 @@ dialog.lightbox .sheet-close {
       }
     }
 
-    /* results come into focus as they are reached */
-    .outcome-v {
-      animation: focus-pull linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 28%;
-    }
-
     /* the point in the header goes once round the ring as the page is read */
     .hd-mark circle {
       transform-origin: 128px 128px;
@@ -3307,6 +3392,11 @@ dialog.lightbox .sheet-close {
     clip-path: inset(0 0% round 0vw);
   }
 }
+@keyframes from-behind {
+  from {
+    transform: translateY(85%);
+  }
+}
 @keyframes lights-down {
   from {
     transform: scale(0.72);
@@ -3325,42 +3415,12 @@ dialog.lightbox .sheet-close {
     rotate: -75deg;
   }
 }
-@keyframes step-up {
-  from {
-    transform: translateY(101%);
-  }
-}
-/* five steps, each 20vw on and 3.6vw up, with a hop between them */
-@keyframes climb {
-  0% { translate: 7.5vw -3.6vw; }
-  12% { translate: 17.5vw -10.5vw; }
-  25% { translate: 27.5vw -7.2vw; }
-  37% { translate: 37.5vw -14.1vw; }
-  50% { translate: 47.5vw -10.8vw; }
-  62% { translate: 57.5vw -17.7vw; }
-  75% { translate: 67.5vw -14.4vw; }
-  87% { translate: 77.5vw -20vw; }
-  100% { translate: 87.5vw -18vw; }
-}
 @keyframes pass {
   from {
     transform: translateY(var(--by));
   }
   to {
     transform: translateY(calc(-1 * var(--by)));
-  }
-}
-@keyframes cross {
-  from {
-    translate: -10vw;
-  }
-  to {
-    translate: 110vw;
-  }
-}
-@keyframes take-place {
-  from {
-    transform: scale(3.2);
   }
 }
 @keyframes dial {
@@ -3388,36 +3448,12 @@ dialog.lightbox .sheet-close {
 }
 @keyframes line-arrives {
   from {
-    filter: blur(8px);
     opacity: 0;
-  }
-}
-@keyframes deal {
-  0% {
-    transform: translateX(60px) rotate(5deg) scale(0.92);
-  }
-  22%,
-  80% {
-    transform: none;
-  }
-  100% {
-    transform: rotate(-3deg) scale(0.92);
-  }
-}
-@keyframes come-forward {
-  from {
-    translate: 0 110px;
-    scale: 0.88;
   }
 }
 @keyframes wind {
   from {
     rotate: -300deg;
-  }
-}
-@keyframes land {
-  from {
-    transform: translateY(-64px) scale(0.3);
   }
 }
 @keyframes read-in {
@@ -3428,7 +3464,6 @@ dialog.lightbox .sheet-close {
 @keyframes sheet-back {
   to {
     transform: scale(0.92) translateY(-3%);
-    filter: brightness(0.5);
   }
 }
 @keyframes sheet-up {
@@ -3450,52 +3485,6 @@ dialog.lightbox .sheet-close {
   }
 }
 
-/* ------------------------------------------------------------------ the glass edge */
-
-.edge {
-  position: fixed;
-  z-index: 30;
-  inset: auto 0 0;
-  height: clamp(96px, 16svh, 150px);
-  pointer-events: none;
-}
-.edge i {
-  position: absolute;
-  inset: var(--from) 0 auto;
-  height: 37.5%; /* only as tall as it shows: the whole box is blurred, whatever the mask hides */
-  backdrop-filter: blur(var(--blur));
-  mask-image: linear-gradient(transparent, #000 33.3%, #000 66.7%, transparent);
-}
-/* it clears at the end of the page, so the last lines are never blurred */
-@supports (animation-timeline: scroll()) {
-  /* on the bands, not their parent: a fading parent cuts them off from the page behind */
-  .edge i {
-    animation: edge-clear linear both;
-    animation-timeline: scroll(root);
-    animation-range: calc(100% - 260px) calc(100% - 60px);
-  }
-}
-@keyframes edge-clear {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-@supports not (animation-timeline: scroll()) {
-  .footer {
-    padding-bottom: 150px;
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
-  .edge {
-    display: none;
-  }
-  .story-pics figcaption {
-    background: #141311;
-    backdrop-filter: none;
-  }
-}
-
 /* ------------------------------------------------------------------ transitions between pages */
 
 ::view-transition-group(site-header) {
@@ -3508,28 +3497,53 @@ dialog.lightbox .sheet-close {
 ::view-transition-new(site-header) {
   animation: none;
 }
-/* the page you leave steps back from where it stood; the next one comes up in front of it */
+/* the next page opens through the ring of the mark, from the point that was pressed (CardLight.tsx);
+   the ring is the band between the hole in the old page and the edge of the new one */
+@property --iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 ::view-transition-group(.page) {
   animation: none;
 }
+::view-transition-image-pair(.page) {
+  background: var(--accent);
+}
 ::view-transition-old(.page) {
+  mix-blend-mode: normal;
   translate: 0 calc(-1 * var(--left-at, 0px));
-  transform-origin: 50% calc(var(--left-at, 0px) + 50vh);
-  animation: vt-out 260ms var(--ease-ui) both;
+  mask-image: radial-gradient(circle at var(--iris-x, 50vw) calc(var(--iris-y, 50vh) + var(--left-at, 0px) - var(--header)), transparent calc(var(--iris) * 1.07 + 6px), #000 calc(var(--iris) * 1.07 + 7px));
+  animation: iris-opens 1000ms cubic-bezier(0.7, 0, 0.2, 1) both;
 }
 ::view-transition-new(.page) {
-  transform-origin: 50% 50vh;
-  animation: vt-in 720ms var(--spring-soft) 60ms both, vt-show 240ms var(--ease-ui) 60ms both;
+  mix-blend-mode: normal;
+  clip-path: circle(var(--iris) at var(--iris-x, 50vw) calc(var(--iris-y, 50vh) - var(--header)));
+  animation: iris-opens 1000ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes iris-opens {
+  from {
+    --iris: 0px;
+  }
+  to {
+    --iris: 150vmax;
+  }
+}
+/* going back restores a scroll position, so the page simply returns */
+html[data-back]::view-transition-image-pair(.page) {
+  background: none;
+}
+html[data-back]::view-transition-old(.page) {
+  mask-image: none;
+  animation: vt-out 200ms var(--ease-ui) both;
+}
+html[data-back]::view-transition-new(.page) {
+  clip-path: none;
+  animation: vt-show 320ms var(--ease-ui) both;
 }
 @keyframes vt-out {
   to {
-    transform: scale(0.94);
     opacity: 0;
-  }
-}
-@keyframes vt-in {
-  from {
-    transform: translateY(12vh);
   }
 }
 @keyframes vt-show {
