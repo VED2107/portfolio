@@ -29,6 +29,13 @@ export const COVERS: Record<string, Cover> = {
   },
   "vinnys-atelier": { w: 1360, h: 1700, field: "#0f4a47", fit: "50% 45%", alt: "The till's summary panel over an open invoice: three garments, a 10% discount, a net amount of ₹807.30, and Razorpay selected." },
   accounic: { w: 1640, h: 1230, field: "#0b5a41", fit: "0% 0%", alt: "Accounic's overview, close up: a net position of ₹500, with receivable and payable beneath it." },
+  "skill-deck": {
+    w: 2880,
+    h: 1560,
+    phone: { w: 1170, h: 612 },
+    field: "#161412",
+    alt: "The Skill Deck site: 'Every skill. One shortcut.' beside a long file of cards, each with a skill's name, standing behind the app window in warm light.",
+  },
   swiftdrop: { w: 1920, h: 854, field: "#121014", kind: "loop", alt: "SwiftDrop's site, 'Send anything. Directly.', with its transfer console running: files travel as coloured beads from a phone to a PC while the speed changes." },
 };
 

@@ -42,6 +42,20 @@ export const STORIES: Record<string, Story> = {
     ],
     source: "Counts from the project repository and its live site, checked 23 December 2026.",
   },
+  "skill-deck": {
+    slug: "skill-deck",
+    headline: "Every skill, one shortcut",
+    benefit: "A desktop app that finds, suggests and applies Claude Code skills in the session you are working in.",
+    category: "Developer tools · Desktop software",
+    team: ["Ved Chauhan, sole developer"],
+    period: "Released Dec 2026 · v1.0.0",
+    limits: [
+      "Windows only, and tested on Windows 11. The installer is not code signed yet, so Windows shows the publisher as unknown.",
+      "Suggestions match words, not meaning. A badly described skill has to be searched by name.",
+      "It does not make Claude itself faster.",
+    ],
+    source: "Speed and memory measured with the script in the repository, on a Core i5-10300H laptop with about 1,000 installed skills, December 2026.",
+  },
   nova: {
     slug: "nova",
     headline: "A quieter way to play your own media",
@@ -153,9 +167,11 @@ export function storyOf(slug: string): Story {
 export const SELECTED = ["amr-drug-repurposing", "nova", "snowbros-atlas", "stc-academy"] as const;
 /** The pair that gives the page its one change of rhythm, then one more told at full width. */
 export const PAIRED = ["vinnys-atelier", "accounic"] as const;
+/** The newest release, told between the pair and the closing project. */
+export const NEWEST = "skill-deck";
 export const CLOSING = "swiftdrop";
 /** Case-study reading order, which also decides "next project". */
-export const READING_ORDER = [...SELECTED, ...PAIRED, CLOSING, "vinnys-vogue", "ved-exe"];
+export const READING_ORDER = [...SELECTED, ...PAIRED, NEWEST, CLOSING, "vinnys-vogue", "ved-exe"];
 
 export function nextAfter(slug: string) {
   const i = READING_ORDER.indexOf(slug);

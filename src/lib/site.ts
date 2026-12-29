@@ -121,5 +121,6 @@ export const DISCOGRAPHY: { when: string; title: string; what: string; slug?: st
   { when: "Oct 2026", title: "SwiftDrop", what: "Phone to PC over Wi-Fi, v1.1.0", slug: "swiftdrop" },
   { when: "Oct 2026", title: "AMR Drug Repurposing", what: "Research screening platform, co-led; a college's thanks", slug: "amr-drug-repurposing" },
   { when: "Oct 2026", title: "NOVA", what: "Media player, Windows and Android", slug: "nova" },
+  { when: "Dec 2026", title: "Skill Deck", what: "Claude Code skills on one shortcut, open source", slug: "skill-deck" },
 ];
 

@@ -1013,6 +1013,14 @@ button.card:active {
   --line: #ddcdbd;
   --focus: #221a12;
 }
+.room[data-room="skill-deck"] {
+  --canvas: #d9662b;
+  --ink: #161412;
+  --ink-2: #26150b;
+  --ink-3: #2b170c;
+  --line: #b94f1a;
+  --focus: #161412;
+}
 .room[data-room="swiftdrop"] {
   --canvas: #121014;
   --ink: #f6f4f7;

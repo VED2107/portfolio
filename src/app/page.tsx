@@ -8,7 +8,7 @@ import { Opening } from "@/components/Opening";
 import { ProjectLogo } from "@/components/ProjectLogo";
 import { SealMaker } from "@/components/SealMaker";
 import { Words } from "@/components/Words";
-import { CLOSING, EXPERIMENTS, PAIRED, PRINCIPLES, SITE, getFiling, storyOf } from "@/lib/content";
+import { CLOSING, NEWEST, EXPERIMENTS, PAIRED, PRINCIPLES, SITE, getFiling, storyOf } from "@/lib/content";
 import graph from "@/lib/atlas-graph.json";
 
 const HALF = "(max-width: 760px) 100vw, 50vw";
@@ -97,6 +97,11 @@ export default function Home() {
           <div className="wrap pair">
             <Feature slug={PAIRED[0]} layout="tall" sizes={HALF} />
             <Feature slug={PAIRED[1]} layout="drop" sizes={HALF} />
+          </div>
+        </div>
+        <div className="room" data-room={NEWEST}>
+          <div className="wrap">
+            <Feature slug={NEWEST} layout="full" />
           </div>
         </div>
         <div className="room" data-room={CLOSING}>

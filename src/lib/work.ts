@@ -631,6 +631,71 @@ export const FILINGS: Filing[] = [
     ],
   },
   {
+    slug: "skill-deck",
+    no: 1000,
+    title: "Skill Deck",
+    short: "A Windows app that finds every Claude Code skill you have and puts the right ones into the session you are working in.",
+    field: "Developer tools",
+    year: "2026",
+    role: "Author. Built under SNOWBROS.",
+    status: "v1.0.0 for 64-bit Windows, tested on Windows 11. Open source under the MIT licence.",
+    stack: ["Rust", "GPUI", "TypeScript", "Claude Code hooks", "tree-sitter", "Next.js", "WebGL"],
+    links: [
+      { label: "Website", href: "https://skilldeck.snowbros.me" },
+      { label: "Repository", href: "https://github.com/VED2107/skill-deck" },
+    ],
+    plate: { src: "/work/skill-deck-suggest.webp", alt: "Skill Deck suggesting skills for a described task.", w: 1628, h: 1024 },
+    facts: [
+      { value: "12 ms", label: "from the shortcut to the window, median on one laptop" },
+      { value: "58 MB", label: "of memory while it waits in the background" },
+      { value: "11.7 MB", label: "to download, with nothing else to install besides Claude Code" },
+    ],
+    abstract:
+      "Claude Code can load hundreds of skills, and nobody remembers hundreds of names. Skill Deck lists them all, suggests the ones that fit the work you describe and shows its reasons, then hands your choice to a running session.",
+    background:
+      "My own skills folder kept growing until I could no longer remember what was in it. I wanted a window that opens over whatever I am doing and gives the right few to the session in front of me, without typing into the terminal for me.",
+    figures: [
+      {
+        kind: "image",
+        img: { src: "/work/skill-deck-suggest.webp", alt: "Skill Deck with the text 'Build a cinematic portfolio with advanced interactions.' and a ranked list: interaction-polish marked Essential, cinematic-hero marked Recommended.", w: 1628, h: 1024 },
+        caption: "Describe the work, and each suggestion says which words matched. The library shown is a made-up sample.",
+      },
+      {
+        kind: "image",
+        img: { src: "/work/skill-deck-codemap.webp", alt: "Skill Deck's 3D map of the Base UI repository, with files as points and folders as labelled clusters.", w: 1628, h: 1024 },
+        caption: "The codebase map, built on the PC. Claude can ask it where something is defined. Shown: Base UI, a public repository.",
+      },
+      {
+        kind: "image",
+        img: { src: "/work/skill-deck-constellation.webp", alt: "Skill Deck's constellation: skills as points grouped by kind around the current session.", w: 1628, h: 1024 },
+        caption: "The whole library at once, grouped by kind.",
+      },
+    ],
+    decisions: [
+      {
+        title: "Never type for the user",
+        body: "The app writes a selection to a file, and a small Claude Code plugin adds it to the context through Claude Code's own hooks. No simulated keys, and no prompt is ever sent on its own.",
+      },
+      {
+        title: "Loaded means loaded",
+        body: "A skill moves from Queued to Delivered to Loaded, and the last step appears only when the session has really read it.",
+      },
+      {
+        title: "Suggestions without a model",
+        body: "Ranking compares your words with each skill's name and description, and rare words weigh more. It runs on the PC and prints its reasons, so a wrong suggestion can be understood.",
+      },
+      {
+        title: "Skills are data",
+        body: "Skill files are read, never run, and the setup changes no permission, connector or instruction of Claude Code.",
+      },
+    ],
+    claims: [
+      "It works while Claude works: the next step gets the skills, without a restart.",
+      "Each session keeps its own skills and effort, so two projects never mix.",
+      "Every release is built by a public workflow, with a checksum and a build attestation.",
+    ],
+  },
+  {
     slug: "ved-exe",
     no: 800,
     title: "This website",
