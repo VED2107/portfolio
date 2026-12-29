@@ -211,7 +211,7 @@ test("every project shows its own logo, and every image on the page loads", asyn
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
-  await expect(page.locator("#work .logo")).toHaveCount(9);
+  await expect(page.locator("#work .logo")).toHaveCount(10);
   // Pictures inside closed dialogs load when the dialog opens, so only the rendered ones count.
   const waiting = () =>
     page.locator("main img").evaluateAll((els) => {
